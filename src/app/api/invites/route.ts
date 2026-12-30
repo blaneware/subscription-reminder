@@ -1,3 +1,4 @@
+import { appTokenOk } from "../../../lib/appToken";
 import { sql } from "../../../lib/db";
 import { json, options } from "../../../lib/http";
 
@@ -12,6 +13,7 @@ function cleanCode(value: unknown): string | null {
 }
 
 export async function GET(request: Request) {
+  if (!(await appTokenOk(request))) return json({ error: "Not allowed." }, 403, request);
   const code = cleanCode(new URL(request.url).searchParams.get("code"));
   if (!code) return json({ error: "Missing invite code." }, 400, request);
   await sql("insert into invite_codes (code) values ($1) on conflict (code) do nothing", [code]);
@@ -20,6 +22,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!(await appTokenOk(request))) return json({ error: "Not allowed." }, 403, request);
   const body = (await request.json().catch(() => null)) as { code?: string; visitorId?: string } | null;
   const code = cleanCode(body?.code);
   const visitorId = typeof body?.visitorId === "string" ? body.visitorId.trim().slice(0, 40) : "";

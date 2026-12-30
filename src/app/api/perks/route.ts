@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { appTokenOk } from "../../../lib/appToken";
 import { sql } from "../../../lib/db";
 import { cleanEmail, cleanText, clientKey, json, options } from "../../../lib/http";
 
@@ -7,6 +8,7 @@ export function OPTIONS(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!(await appTokenOk(request))) return json({ error: "Not allowed." }, 403, request);
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const email = body?.email ? cleanEmail(body.email) : null;
   if (body?.email && !email) return json({ error: "That email does not look right." }, 400, request);

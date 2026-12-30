@@ -15,6 +15,7 @@ import { FindSubscriptions, scanDate } from "./FindSubscriptions";
 import { XHandle } from "./XHandle";
 import { cancelUrlFor } from "../lib/serviceMatch";
 import type { FoundSubscription } from "../lib/scanTypes";
+import { appFetch } from "../lib/appClient";
 import { apiBase, exportList, importList, loadState, randomCode, saveState } from "../lib/storage";
 import { reminderKindOf, type AlarmItem, type AppState, type BillingCycle, type LengthUnit, type PromoKind } from "../lib/types";
 
@@ -167,13 +168,13 @@ export default function TrialApp() {
     }
     const invite = params.get("invite");
     if (invite && invite !== loaded.inviteCode) {
-      void fetch(`${apiBase()}/api/invites`, {
+      void appFetch("/api/invites", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ code: invite, visitorId: loaded.visitorId }),
       }).catch(() => undefined);
     }
-    void fetch(`${apiBase()}/api/invites?code=${encodeURIComponent(loaded.inviteCode)}`)
+    void appFetch(`/api/invites?code=${encodeURIComponent(loaded.inviteCode)}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { helpCount?: number } | null) => {
         if (!data || typeof data.helpCount !== "number") return;
@@ -391,7 +392,7 @@ export default function TrialApp() {
     const charge = chargeDateOf(item);
     if (!charge) return;
     try {
-      const res = await fetch(`${apiBase()}/api/reminders`, {
+      const res = await appFetch("/api/reminders", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
@@ -1023,7 +1024,7 @@ function PerkForm(props: { joined: boolean; onJoined: () => void; badges: string
   return (
     <form onSubmit={async (event) => {
       event.preventDefault();
-      await fetch(`${apiBase()}/api/perks`, {
+      await appFetch("/api/perks", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email, badgeLevel: props.badges, inviteCount: props.invites }),
@@ -1208,7 +1209,7 @@ async function enablePush(
     });
     await postPushSubscription(sub, items);
     update({ pushEnabled: true });
-    void fetch(`${apiBase()}/api/push/dispatch`, {
+    void appFetch("/api/push/dispatch", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ endpoint: sub.endpoint, keys: sub.toJSON().keys }),
@@ -1226,7 +1227,7 @@ async function syncPushReminders(items: AlarmItem[]) {
     const sub = await reg.pushManager.getSubscription();
     if (!sub) return;
     await postPushSubscription(sub, items);
-    await fetch(`${apiBase()}/api/push/dispatch`, {
+    await appFetch("/api/push/dispatch", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ endpoint: sub.endpoint, keys: sub.toJSON().keys }),
@@ -1237,7 +1238,7 @@ async function syncPushReminders(items: AlarmItem[]) {
 }
 
 async function postPushSubscription(sub: PushSubscription, items: AlarmItem[]) {
-  await fetch(`${apiBase()}/api/push/subscribe`, {
+  await appFetch("/api/push/subscribe", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({

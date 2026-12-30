@@ -1,3 +1,4 @@
+import { appTokenOk } from "../../../../../lib/appToken";
 import { json, options } from "../../../../../lib/http";
 import { scanPublicToken } from "../../../../../lib/plaidScan";
 import { plaidReady } from "../../../../../lib/scanGates";
@@ -9,6 +10,7 @@ export function OPTIONS(request: Request) {
 
 export async function POST(request: Request) {
   if (!plaidReady()) return json({ error: "Coming soon" }, 503, request);
+  if (!(await appTokenOk(request))) return json({ error: "Not allowed." }, 403, request);
   if (!(await scanAllowed(`plaid:${scanClient(request)}`))) return json({ error: "Try again in a few minutes." }, 429, request);
   const body = (await request.json().catch(() => null)) as { publicToken?: string } | null;
   const publicToken = body?.publicToken?.trim() ?? "";

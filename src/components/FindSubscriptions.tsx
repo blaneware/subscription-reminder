@@ -5,6 +5,7 @@ import { formatShortDate, parseISODate } from "../lib/dates";
 import { formatMoney } from "../lib/money";
 import { pdfText } from "../lib/pdfText";
 import { findRecurring, parseCsv, rowsFromText } from "../lib/statementScan";
+import { appFetch } from "../lib/appClient";
 import { apiBase } from "../lib/storage";
 import type { FoundSubscription, ScanStatus } from "../lib/scanTypes";
 
@@ -77,7 +78,7 @@ export function FindSubscriptions({ onTrack }: { onTrack: (finds: FoundSubscript
   async function connectBank() {
     setNote("Opening the bank connection…");
     try {
-      const res = await fetch(`${apiBase()}/api/scan/plaid/link`, { method: "POST" });
+      const res = await appFetch("/api/scan/plaid/link", { method: "POST" });
       const data = (await res.json()) as { linkToken?: string; error?: string };
       if (!data.linkToken) throw new Error(data.error || "Coming soon");
       await loadPlaid();
@@ -86,7 +87,7 @@ export function FindSubscriptions({ onTrack }: { onTrack: (finds: FoundSubscript
       plaid.create({
         token: data.linkToken,
         onSuccess: async (publicToken: string) => {
-          const scan = await fetch(`${apiBase()}/api/scan/plaid/exchange`, {
+          const scan = await appFetch("/api/scan/plaid/exchange", {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ publicToken }),

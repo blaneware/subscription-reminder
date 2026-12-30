@@ -2,15 +2,33 @@ const ALLOWED_ORIGINS = new Set([
   "https://subscription-reminder.apps.grok.bot",
   "https://blaneware.github.io",
 ]);
+const PAGES_PREFIX = "https://blaneware.github.io/subscription-reminder";
+
+function pagesRefererOk(referer: string): boolean {
+  return referer === PAGES_PREFIX || referer.startsWith(`${PAGES_PREFIX}/`);
+}
 
 export function corsHeaders(request?: Request): HeadersInit {
   const origin = request?.headers.get("origin") ?? "";
+  const referer = request?.headers.get("referer") ?? "";
   const headers: Record<string, string> = {
     "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-    "Access-Control-Allow-Headers": "content-type",
+    "Access-Control-Allow-Headers": "content-type, x-sr-token",
     Vary: "Origin",
   };
-  if (ALLOWED_ORIGINS.has(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  if (origin === "https://subscription-reminder.apps.grok.bot") {
+    headers["Access-Control-Allow-Origin"] = origin;
+  } else if (origin === "https://blaneware.github.io" && pagesRefererOk(referer)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  } else if (request) {
+    const host = new URL(request.url).hostname;
+    if (
+      (host === "localhost" || host === "127.0.0.1") &&
+      (origin.startsWith("http://localhost:") || origin.startsWith("http://127.0.0.1:"))
+    ) {
+      headers["Access-Control-Allow-Origin"] = origin;
+    }
+  }
   return headers;
 }
 

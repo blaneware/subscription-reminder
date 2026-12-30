@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { findRecurring, parseCsv } from "../src/lib/statementScan.ts";
 import { subscriptionFromReceipt } from "../src/lib/receiptScan.ts";
 import { claimMatches, GMAIL_REDIRECT, gmailAuthUrl, hashClaim } from "../src/lib/gmailScan.ts";
-import { originAllowed } from "../src/lib/http.ts";
+import { createHash } from "node:crypto";
+import { appPageAllowed, issueChallenge, signAppToken, verifyAppToken, verifyChallenge } from "../src/lib/appToken.ts";
+import { corsHeaders, originAllowed } from "../src/lib/http.ts";
 import { gmailReady, plaidEnv, plaidReady } from "../src/lib/scanGates.ts";
 import { matchService } from "../src/lib/serviceMatch.ts";
 import { rowsFromText } from "../src/lib/statementScan.ts";
@@ -86,6 +88,54 @@ test("reminder and alert writes need the app origin", () => {
   assert.equal(originAllowed(pages), true);
   assert.equal(originAllowed(other), false);
   assert.equal(originAllowed(missing), false);
+});
+
+test("reminder writes need a page referrer and a signed app token", () => {
+  const secret = "test-secret";
+  const token = signAppToken(secret, 1_700_000_000_000);
+  assert.equal(verifyAppToken(secret, token, 1_700_000_000_000), true);
+  assert.equal(verifyAppToken(secret, token, 1_700_000_000_000 + 31 * 60 * 1000), false);
+  assert.equal(verifyAppToken("other-secret", token, 1_700_000_000_000), false);
+  const pages = new Request("https://subscription-reminder.apps.grok.bot/api/reminders", {
+    headers: {
+      origin: "https://blaneware.github.io",
+      referer: "https://blaneware.github.io/subscription-reminder/",
+    },
+  });
+  const sibling = new Request("https://subscription-reminder.apps.grok.bot/api/reminders", {
+    headers: {
+      origin: "https://blaneware.github.io",
+      referer: "https://blaneware.github.io/orange-beach-seawall/",
+    },
+  });
+  const bare = new Request("https://subscription-reminder.apps.grok.bot/api/reminders", {
+    headers: { origin: "https://subscription-reminder.apps.grok.bot" },
+  });
+  assert.equal(appPageAllowed(pages), true);
+  assert.equal(appPageAllowed(sibling), false);
+  assert.equal(appPageAllowed(bare), false);
+  const sameOriginGet = new Request("https://subscription-reminder.apps.grok.bot/api/app-token", {
+    headers: { referer: "https://subscription-reminder.apps.grok.bot/" },
+  });
+  assert.equal(appPageAllowed(sameOriginGet), true);
+  const challengeSecret = "challenge-secret";
+  const challenge = issueChallenge(challengeSecret, 1_700_000_000_000);
+  let solution = "";
+  for (let i = 0; i < 200_000; i += 1) {
+    const candidate = i.toString(16);
+    const digest = createHash("sha256").update(`${challenge}:${candidate}`).digest();
+    if (digest[0] === 0 && (digest[1] & 0xf0) === 0) {
+      solution = candidate;
+      break;
+    }
+  }
+  assert.ok(solution);
+  assert.equal(verifyChallenge(challengeSecret, challenge, solution, 1_700_000_000_000), true);
+  assert.equal(verifyChallenge(challengeSecret, challenge, "ffff", 1_700_000_000_000), false);
+  const siblingCors = corsHeaders(sibling) as Record<string, string>;
+  const pagesCors = corsHeaders(pages) as Record<string, string>;
+  assert.equal(siblingCors["Access-Control-Allow-Origin"], undefined);
+  assert.equal(pagesCors["Access-Control-Allow-Origin"], "https://blaneware.github.io");
 });
 
 test("gmail results need the claim from the browser that started the scan", () => {

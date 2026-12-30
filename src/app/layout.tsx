@@ -22,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
+        <meta name="referrer" content="no-referrer-when-downgrade" />
         <meta property="og:title" content={APP_TITLE} />
         <meta property="og:description" content={`${TAGLINE} ${TAGLINE_SUB}`} />
         <meta property="og:url" content={`${CANONICAL_ORIGIN}/`} />

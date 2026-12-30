@@ -1,4 +1,5 @@
-import { json, options, originAllowed } from "../../../../lib/http";
+import { appTokenOk } from "../../../../lib/appToken";
+import { json, options } from "../../../../lib/http";
 import { sql } from "../../../../lib/db";
 import { dispatchDue } from "../../../../lib/pushDispatch";
 import { isPushKey, pushEndpointIsSafe } from "../../../../lib/pushEndpoint";
@@ -9,7 +10,7 @@ export function OPTIONS(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!originAllowed(request)) return json({ error: "Not allowed." }, 403, request);
+  if (!(await appTokenOk(request))) return json({ error: "Not allowed." }, 403, request);
   const body = (await request.json().catch(() => null)) as {
     endpoint?: string;
     keys?: { p256dh?: string; auth?: string };
