@@ -481,6 +481,81 @@ export default function TrialApp() {
   });
   const club = nextClub(sum.saved);
   const grace = graceCharges(items, today);
+  const returning = items.length > 0;
+  const ticket = (
+      <section className={returning ? "ticket raised" : "ticket"} aria-live="polite">
+        <p className="ticket-label">Dodged so far</p>
+        <p className="hero-amount">{formatMoney(shownAmount)}</p>
+        <p className="encourage">{sum.saved > 0 ? encourage(sum.saved) : sum.atRisk > 0 ? `You're watching ${formatMoney(sum.atRisk)}.` : encourage(0)}</p>
+        <p className="risk-line">Still at risk {formatMoney(sum.atRisk)}</p>
+        <div className="meter" aria-hidden="true">
+          <span style={{ width: `${club ? Math.min(100, (sum.saved / club.goal) * 100) : 100}%` }} />
+        </div>
+        <p className="club-left">{club ? `${formatMoney(club.left)} to the ${club.label}` : "Every club badge is earned."}</p>
+        <div className="tallies">
+          <div className="tally saved"><span>Saved · Dodged so far</span><strong>{formatMoney(sum.saved)}</strong></div>
+          <div className="tally risk"><span>Upcoming · Still at risk</span><strong>{formatMoney(sum.atRisk)}</strong></div>
+        </div>
+        <div className="badges">
+          {badges.length === 0 ? <span className="muted small">Badges show up as you catch charges.</span> : null}
+          {badges.map((badge) => <span className="badge" key={badge.id}>{badge.name}</span>)}
+        </div>
+        <div className="row" style={{ marginTop: 12 }}>
+          <button className="btn yellow" type="button" onClick={() => void shareCard()}>Show it off</button>
+          <button className="btn" type="button" onClick={() => setShareOpen(true)}>Share</button>
+        </div>
+      </section>
+  );
+  const alarms = (
+      <section className="card">
+        <h2>3. Your alarms</h2>
+        {items.length === 0 ? <p>{pickLine("empty", 1)}</p> : null}
+        {items.map((item) => {
+          const cost = costBreakdown(item, today);
+          return (
+            <button key={item.id} type="button" className="item" onClick={() => { setOpenId(item.id); setEditing(false); }}>
+              <strong>{item.name}{item.example ? " · example" : ""}</strong>
+              <span className={`status ${item.canceledInTime ? "saved" : "soon"}`}>{item.canceledInTime ? "Saved · canceled in time" : "Upcoming · still watching"}</span>
+              <span className="muted">
+                {cost.chargeDate ? formatShortDate(cost.chargeDate) : "Add a date"} · {item.canceledInTime ? `saved ${formatMoney(cost.forgetCost)}` : `${formatMoney(cost.forgetCost)} this year`}
+              </span>
+            </button>
+          );
+        })}
+        <div className="row" style={{ marginTop: 12 }}>
+          <button className="btn" type="button" onClick={() => {
+            if (downloadIcs("subscription-reminder.ics", items)) {
+              saveItems(items.map((item) => ({ ...item, calendarAdded: true })));
+              const line = pickLine("calendar", items.length);
+              if (!modalShown.current) {
+                modalShown.current = true;
+                celebrate(line);
+              } else showToast(line);
+            }
+          }}>Add all to calendar</button>
+          <button className="btn" type="button" onClick={() => {
+            const blob = new Blob([exportList(items)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "subscription-reminder-list.json";
+            link.click();
+            URL.revokeObjectURL(url);
+          }}>Export list</button>
+          <button className="btn" type="button" onClick={() => fileRef.current?.click()}>Import list</button>
+          <input ref={fileRef} type="file" accept="application/json" hidden onChange={async (event) => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+              saveItems(importList(await file.text()));
+              showToast("List imported. You're set.");
+            } catch (error) {
+              showToast(error instanceof Error ? error.message : "Could not import that file.");
+            }
+          }} />
+        </div>
+      </section>
+  );
 
   return (
     <main className="wrap">
@@ -525,46 +600,30 @@ export default function TrialApp() {
       </div>
       <p className="kicker">The Subscription Guy</p>
       <XHandle />
-      <p className="tagline">{TAGLINE}</p>
+      {returning ? ticket : null}
+      <p className={returning ? "tagline compact" : "tagline"}>{TAGLINE}</p>
       <p className="subline">{TAGLINE_SUB}</p>
-      <ul className="pain-points">
-        {PAIN_POINTS.map((point) => (
-          <li key={point}>
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-              <circle cx="12" cy="12" r="10" fill="#FFD633" />
-              <path fill="none" stroke="#166534" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="m7.2 12.3 3.1 3.1 6.5-6.6" />
-            </svg>
-            <strong>{point}</strong>
-          </li>
-        ))}
-      </ul>
-      <p className="lede">{HERO_INTRO} No account. Your list stays on this phone.</p>
+      {returning ? (
+        <p className="pain-line">{PAIN_POINTS.join(" ")}</p>
+      ) : (
+        <ul className="pain-points">
+          {PAIN_POINTS.map((point) => (
+            <li key={point}>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="10" fill="#FFD633" />
+                <path fill="none" stroke="#166534" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="m7.2 12.3 3.1 3.1 6.5-6.6" />
+              </svg>
+              <strong>{point}</strong>
+            </li>
+          ))}
+        </ul>
+      )}
+      {returning ? null : <p className="lede">{HERO_INTRO} No account. Your list stays on this phone.</p>}
       {homeScreenNeeded ? <p className="card">Add to Home Screen to get alerts.</p> : null}
 
-      <FindSubscriptions onTrack={(finds) => trackFinds(finds)} />
+      {returning ? null : <FindSubscriptions onTrack={(finds) => trackFinds(finds)} />}
 
-      <section className="ticket" aria-live="polite">
-        <p className="ticket-label">Dodged so far</p>
-        <p className="hero-amount">{formatMoney(shownAmount)}</p>
-        <p className="encourage">{sum.saved > 0 ? encourage(sum.saved) : sum.atRisk > 0 ? `You're watching ${formatMoney(sum.atRisk)}.` : encourage(0)}</p>
-        <p className="risk-line">Still at risk {formatMoney(sum.atRisk)}</p>
-        <div className="meter" aria-hidden="true">
-          <span style={{ width: `${club ? Math.min(100, (sum.saved / club.goal) * 100) : 100}%` }} />
-        </div>
-        <p className="club-left">{club ? `${formatMoney(club.left)} to the ${club.label}` : "Every club badge is earned."}</p>
-        <div className="tallies">
-          <div className="tally saved"><span>Saved · Dodged so far</span><strong>{formatMoney(sum.saved)}</strong></div>
-          <div className="tally risk"><span>Upcoming · Still at risk</span><strong>{formatMoney(sum.atRisk)}</strong></div>
-        </div>
-        <div className="badges">
-          {badges.length === 0 ? <span className="muted small">Badges show up as you catch charges.</span> : null}
-          {badges.map((badge) => <span className="badge" key={badge.id}>{badge.name}</span>)}
-        </div>
-        <div className="row" style={{ marginTop: 12 }}>
-          <button className="btn yellow" type="button" onClick={() => void shareCard()}>Show it off</button>
-          <button className="btn" type="button" onClick={() => setShareOpen(true)}>Share</button>
-        </div>
-      </section>
+      {returning ? null : ticket}
 
       {items.length > 0 ? (
         <section className="card week">
@@ -594,7 +653,11 @@ export default function TrialApp() {
         </section>
       )}
 
+      {returning ? alarms : null}
+
       <p className="warn">Deleting an app does not cancel the subscription. Cancel on the official page, or with Apple, Google Play, Roku, or PayPal if they bill you.</p>
+
+      {returning ? <FindSubscriptions onTrack={(finds) => trackFinds(finds)} /> : null}
 
       <section className="card" id="add">
         <h2>1. Pick a service</h2>
@@ -723,54 +786,7 @@ export default function TrialApp() {
         <p className="small muted">Examples are labeled example. Card amounts in the example list are samples, not real card offers.</p>
       </section>
 
-      <section className="card">
-        <h2>3. Your alarms</h2>
-        {items.length === 0 ? <p>{pickLine("empty", 1)}</p> : null}
-        {items.map((item) => {
-          const cost = costBreakdown(item, today);
-          return (
-            <button key={item.id} type="button" className="item" onClick={() => { setOpenId(item.id); setEditing(false); }}>
-              <strong>{item.name}{item.example ? " · example" : ""}</strong>
-              <span className={`status ${item.canceledInTime ? "saved" : "soon"}`}>{item.canceledInTime ? "Saved · canceled in time" : "Upcoming · still watching"}</span>
-              <span className="muted">
-                {cost.chargeDate ? formatShortDate(cost.chargeDate) : "Add a date"} · {item.canceledInTime ? `saved ${formatMoney(cost.forgetCost)}` : `${formatMoney(cost.forgetCost)} this year`}
-              </span>
-            </button>
-          );
-        })}
-        <div className="row" style={{ marginTop: 12 }}>
-          <button className="btn" type="button" onClick={() => {
-            if (downloadIcs("subscription-reminder.ics", items)) {
-              saveItems(items.map((item) => ({ ...item, calendarAdded: true })));
-              const line = pickLine("calendar", items.length);
-              if (!modalShown.current) {
-                modalShown.current = true;
-                celebrate(line);
-              } else showToast(line);
-            }
-          }}>Add all to calendar</button>
-          <button className="btn" type="button" onClick={() => {
-            const blob = new Blob([exportList(items)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = "subscription-reminder-list.json";
-            link.click();
-            URL.revokeObjectURL(url);
-          }}>Export list</button>
-          <button className="btn" type="button" onClick={() => fileRef.current?.click()}>Import list</button>
-          <input ref={fileRef} type="file" accept="application/json" hidden onChange={async (event) => {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            try {
-              saveItems(importList(await file.text()));
-              showToast("List imported. You're set.");
-            } catch (error) {
-              showToast(error instanceof Error ? error.message : "Could not import that file.");
-            }
-          }} />
-        </div>
-      </section>
+      {returning ? null : alarms}
 
       <section className="card">
         <h2>If the company page is not the one billing you</h2>

@@ -115,6 +115,21 @@ h1 { margin: 0; font-size: clamp(1.35rem, 5.4vw, 1.85rem); line-height: 1; lette
   line-height: 1.02;
   letter-spacing: -0.03em;
 }
+.tagline.compact {
+  margin: 12px 0 2px;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+.pain-line {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: #dcf5e6;
+  color: #166534;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+}
 .subline { margin: 0 0 10px; color: var(--muted); font-size: 16px; text-wrap: pretty; }
 .pain-points {
   list-style: none;
@@ -153,6 +168,7 @@ h1 { margin: 0; font-size: clamp(1.35rem, 5.4vw, 1.85rem); line-height: 1; lette
   .pain-points { background: var(--mint); }
   .pain-points li { color: var(--saved); }
   .pain-points li svg path { stroke: #4ade80; }
+  .pain-line { background: var(--mint); color: var(--saved); }
 }
 .scan-panel { margin-top: 12px; display: grid; gap: 8px; }
 .scan-row { display: flex; gap: 10px; align-items: flex-start; min-height: var(--tap); }
@@ -230,6 +246,7 @@ h1 { margin: 0; font-size: clamp(1.35rem, 5.4vw, 1.85rem); line-height: 1; lette
   font-weight: 700;
 }
 
+.ticket.raised { margin-top: 8px; }
 .ticket {
   margin-top: 14px;
   position: relative;
