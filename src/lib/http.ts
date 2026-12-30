@@ -1,17 +1,25 @@
-export function corsHeaders(): HeadersInit {
-  return {
-    "Access-Control-Allow-Origin": "*",
+const ALLOWED_ORIGINS = new Set([
+  "https://trial-alarm.apps.grok.bot",
+  "https://blaneware.github.io",
+]);
+
+export function corsHeaders(request?: Request): HeadersInit {
+  const origin = request?.headers.get("origin") ?? "";
+  const headers: Record<string, string> = {
     "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
     "Access-Control-Allow-Headers": "content-type",
+    Vary: "Origin",
   };
+  if (ALLOWED_ORIGINS.has(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  return headers;
 }
 
-export function json(data: unknown, status = 200): Response {
-  return Response.json(data, { status, headers: corsHeaders() });
+export function json(data: unknown, status = 200, request?: Request): Response {
+  return Response.json(data, { status, headers: corsHeaders(request) });
 }
 
-export function options(): Response {
-  return new Response(null, { status: 204, headers: corsHeaders() });
+export function options(request?: Request): Response {
+  return new Response(null, { status: 204, headers: corsHeaders(request) });
 }
 
 export function cleanEmail(value: unknown): string | null {
@@ -27,4 +35,25 @@ export function cleanText(value: unknown, max = 80): string | null {
   const text = value.trim().replace(/\s+/g, " ");
   if (!text || text.length > max) return null;
   return text;
+}
+
+export function readCookie(request: Request, name: string): string {
+  const raw = request.headers.get("cookie") ?? "";
+  for (const part of raw.split(";")) {
+    const trimmed = part.trim();
+    const split = trimmed.indexOf("=");
+    if (split < 0) continue;
+    if (trimmed.slice(0, split) !== name) continue;
+    try {
+      return decodeURIComponent(trimmed.slice(split + 1));
+    } catch {
+      return "";
+    }
+  }
+  return "";
+}
+
+export function clientKey(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || "local";
 }

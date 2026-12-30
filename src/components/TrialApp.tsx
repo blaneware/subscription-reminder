@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { HERO_INTRO, TAGLINE } from "../lib/brand";
+import { HERO_INTRO, PAIN_POINTS, TAGLINE, TAGLINE_SUB } from "../lib/brand";
 import { badgeProgress, earnedBadges } from "../lib/badges";
 import { encourage, milestoneLine, pickLine } from "../lib/copy";
 import { formatLongDate, formatShortDate, parseISODate, todayLocal, toISODate, diffDays } from "../lib/dates";
@@ -545,7 +545,19 @@ export default function TrialApp() {
       <p className="kicker">The Subscription Guy</p>
       <XHandle />
       <h1>Subscription Reminder</h1>
-      <p className="lede">{TAGLINE}</p>
+      <p className="tagline">{TAGLINE}</p>
+      <p className="subline">{TAGLINE_SUB}</p>
+      <ul className="pain-points">
+        {PAIN_POINTS.map((point) => (
+          <li key={point}>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <path fill="#FFD633" d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z" />
+              <path fill="none" stroke="#166534" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" d="m8.2 12.2 2.4 2.4 5.2-5.4" />
+            </svg>
+            <strong>{point}</strong>
+          </li>
+        ))}
+      </ul>
       <p className="lede">{HERO_INTRO} No account. Your list stays on this phone.</p>
       {homeScreenNeeded ? <p className="card">Add to Home Screen to get alerts.</p> : null}
 
@@ -1172,7 +1184,7 @@ async function enablePush(
     void fetch(`${apiBase()}/api/push/dispatch`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ endpoint: sub.endpoint }),
+      body: JSON.stringify({ endpoint: sub.endpoint, keys: sub.toJSON().keys }),
     }).catch(() => undefined);
     showToast("App alerts are on. Calendar is still the backup.");
   } catch {
@@ -1190,7 +1202,7 @@ async function syncPushReminders(items: AlarmItem[]) {
     await fetch(`${apiBase()}/api/push/dispatch`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ endpoint: sub.endpoint }),
+      body: JSON.stringify({ endpoint: sub.endpoint, keys: sub.toJSON().keys }),
     });
   } catch {
     // Calendar reminders remain the fallback.

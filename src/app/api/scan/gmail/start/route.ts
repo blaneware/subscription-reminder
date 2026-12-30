@@ -5,11 +5,20 @@ import { scanAllowed, scanClient } from "../../../../../lib/scanLimit";
 
 export async function GET(request: Request) {
   if (!gmailReady()) return NextResponse.redirect("https://trial-alarm.apps.grok.bot/?scan=soon");
-  if (!scanAllowed(`gmail:${scanClient(request)}`)) {
+  if (!(await scanAllowed(`gmail:${scanClient(request)}`))) {
     return NextResponse.redirect("https://trial-alarm.apps.grok.bot/?scan=error");
   }
   try {
-    return NextResponse.redirect(await startGmailScan());
+    const started = await startGmailScan();
+    const response = NextResponse.redirect(started.url);
+    response.cookies.set("sr_gmail_claim", started.claim, {
+      httpOnly: true,
+      secure: new URL(request.url).protocol === "https:",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 15 * 60,
+    });
+    return response;
   } catch {
     return NextResponse.redirect("https://trial-alarm.apps.grok.bot/?scan=error");
   }

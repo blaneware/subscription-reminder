@@ -1,7 +1,7 @@
 {
   "name": "Subscription Reminder",
   "short_name": "Sub Reminder",
-  "description": "I watch the renewals. You keep the cash.",
+  "description": "Use your subscriptions. Don't let them use you.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

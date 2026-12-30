@@ -10,6 +10,8 @@ test("email stays off until a provider secret exists", () => {
 
 test("reminder copy includes the real item and an unsubscribe link", () => {
   const text = reminderText("Spotify", "2027-01-13", 3, "https://blaneware.github.io/trial-alarm/unsubscribe/?token=abc");
+  assert.match(text, /Use your subscriptions\. Don't let them use you\./);
+  assert.match(text, /I worry about the renewals so you don't have to\./);
   assert.match(text, /Spotify charges in 3 days/);
   assert.match(text, /unsubscribe/i);
   assert.doesNotMatch(text, /phone/i);

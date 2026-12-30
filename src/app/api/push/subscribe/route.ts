@@ -3,8 +3,8 @@ import { sql } from "../../../../lib/db";
 import { cleanText, json, options } from "../../../../lib/http";
 import { isPushKey, pushEndpointIsSafe } from "../../../../lib/pushEndpoint";
 
-export function OPTIONS() {
-  return options();
+export function OPTIONS(request: Request) {
+  return options(request);
 }
 
 export async function POST(request: Request) {
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   const p256dh = body?.subscription?.keys?.p256dh ?? "";
   const auth = body?.subscription?.keys?.auth ?? "";
   if (!isPushKey(p256dh) || !isPushKey(auth) || !(await pushEndpointIsSafe(endpoint))) {
-    return json({ error: "Missing push subscription." }, 400);
+    return json({ error: "Missing push subscription." }, 400, request);
   }
   const items = (body?.items ?? []).slice(0, 40);
   const id = randomUUID();
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   );
   const saved = await sql<{ id: string }>("select id from push_subscriptions where endpoint = $1", [endpoint]);
   const subscriptionId = saved[0]?.id;
-  if (!subscriptionId) return json({ error: "Could not save reminders." }, 500);
+  if (!subscriptionId) return json({ error: "Could not save reminders." }, 500, request);
   await sql("delete from push_reminders where subscription_id = $1", [subscriptionId]);
   for (const item of items) {
     const name = cleanText(item.serviceName);
@@ -43,5 +43,5 @@ export async function POST(request: Request) {
       [randomUUID(), subscriptionId, name, date, amount, reminderKind],
     );
   }
-  return json({ ok: true });
+  return json({ ok: true }, 200, request);
 }

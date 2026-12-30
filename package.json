@@ -2,7 +2,7 @@
   "name": "trial-alarm",
   "version": "1.0.0",
   "private": true,
-  "description": "Subscription Reminder by The Subscription Guy. I watch the renewals. You keep the cash.",
+  "description": "Subscription Reminder by The Subscription Guy. Use your subscriptions. Don't let them use you.",
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/sync-brand.mjs && next build && node scripts/migrate.mjs",

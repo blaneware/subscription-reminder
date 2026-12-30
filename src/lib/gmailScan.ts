@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { sql } from "./db";
 import { gmailReady } from "./scanGates";
 import { subscriptionFromReceipt } from "./receiptScan";
@@ -20,11 +20,31 @@ export function gmailAuthUrl(state: string): string {
   return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 }
 
-export async function startGmailScan(): Promise<string> {
+export function hashClaim(claim: string): string {
+  return createHash("sha256").update(claim).digest("hex");
+}
+
+export function claimMatches(claim: string, stored: string | null): boolean {
+  if (!claim || !stored) return false;
+  const left = Buffer.from(hashClaim(claim));
+  const right = Buffer.from(stored);
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+
+export async function startGmailScan(): Promise<{ url: string; claim: string }> {
   if (!gmailReady()) throw new Error("Gmail scan is off");
   const state = randomUUID();
-  await sql("insert into scan_sessions (id, kind) values ($1, 'gmail')", [state]);
-  return gmailAuthUrl(state);
+  const claim = randomBytes(32).toString("base64url");
+  await sql("insert into scan_sessions (id, kind, secret) values ($1, 'gmail', $2)", [state, hashClaim(claim)]);
+  return { url: gmailAuthUrl(state), claim };
+}
+
+export async function gmailClaimOk(state: string, claim: string): Promise<boolean> {
+  const rows = await sql<{ secret: string | null }>(
+    "select secret from scan_sessions where id = $1 and kind = 'gmail' and created_at > now() - interval '15 minutes'",
+    [state],
+  );
+  return claimMatches(claim, rows[0]?.secret ?? null);
 }
 
 export async function finishGmailScan(code: string, state: string): Promise<void> {
@@ -48,7 +68,6 @@ export async function finishGmailScan(code: string, state: string): Promise<void
     }
   } finally {
     await revoke(token);
-    await sql("update scan_sessions set secret = null where id = $1", [state]);
   }
 }
 

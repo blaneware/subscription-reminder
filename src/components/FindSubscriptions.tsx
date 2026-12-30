@@ -31,7 +31,7 @@ export function FindSubscriptions({ onTrack }: { onTrack: (finds: FoundSubscript
       if (scan === "error") setNote("Gmail scan did not finish. You can upload a statement instead.");
       return;
     }
-    void fetch(`${apiBase()}/api/scan/gmail/result?scan=${encodeURIComponent(scan)}`)
+    void fetch(`${apiBase()}/api/scan/gmail/result?scan=${encodeURIComponent(scan)}`, { credentials: "same-origin" })
       .then((res) => res.json())
       .then((data: { finds?: FoundSubscription[] }) => showFinds(data.finds ?? []))
       .catch(() => setNote("Could not load the Gmail results."));
@@ -126,7 +126,7 @@ export function FindSubscriptions({ onTrack }: { onTrack: (finds: FoundSubscript
               </button>
               <button className="btn wide" type="button" onClick={() => {
                 const scan = new URLSearchParams(window.location.search).get("scan");
-                if (scan) void fetch(`${apiBase()}/api/scan/gmail/result`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scan }) });
+                if (scan) void fetch(`${apiBase()}/api/scan/gmail/result`, { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ scan }) });
                 setFinds(null);
                 setOpen(false);
               }}>
