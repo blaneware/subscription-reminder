@@ -15,7 +15,7 @@
   <body>
     <main>
       <p id="status">Finishing the Gmail scan…</p>
-      <p><a id="continue" href="https://trial-alarm.apps.grok.bot/">Back to Subscription Reminder</a></p>
+      <p><a id="continue" href="https://subscription-reminder.apps.grok.bot/">Back to Subscription Reminder</a></p>
     </main>
     <script>
       const params = new URLSearchParams(location.search);
@@ -23,8 +23,8 @@
       const state = params.get("state") || "";
       const failed = params.get("error") || !code || !state;
       const next = failed
-        ? "https://trial-alarm.apps.grok.bot/?scan=error"
-        : "https://trial-alarm.apps.grok.bot/api/scan/gmail/callback?code=" + encodeURIComponent(code) + "&state=" + encodeURIComponent(state);
+        ? "https://subscription-reminder.apps.grok.bot/?scan=error"
+        : "https://subscription-reminder.apps.grok.bot/api/scan/gmail/callback?code=" + encodeURIComponent(code) + "&state=" + encodeURIComponent(state);
       document.getElementById("continue").href = next;
       if (failed) document.getElementById("status").textContent = "Gmail scan did not finish.";
       location.replace(next);

@@ -5,6 +5,6 @@ export const dynamic = "force-static";
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: "*", allow: "/" },
-    sitemap: "https://blaneware.github.io/trial-alarm/sitemap.xml",
+    sitemap: "https://blaneware.github.io/subscription-reminder/sitemap.xml",
   };
 }

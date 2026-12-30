@@ -31,7 +31,7 @@ jobs:
       - name: Install
         run: npm ci
       - name: Build the static site
-        run: NEXT_PUBLIC_BASE_PATH=/trial-alarm NEXT_PUBLIC_API_BASE=https://trial-alarm.apps.grok.bot npm run export:static
+        run: NEXT_PUBLIC_BASE_PATH=/subscription-reminder NEXT_PUBLIC_API_BASE=https://subscription-reminder.apps.grok.bot npm run export:static
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:

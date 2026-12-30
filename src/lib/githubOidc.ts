@@ -32,7 +32,11 @@ export async function githubActionsTokenOk(token: string): Promise<boolean> {
   if (payload.iss !== "https://token.actions.githubusercontent.com") return false;
   const audience = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
   if (!audience.includes("trial-alarm-reminders")) return false;
-  if (payload.repository !== "blaneware/trial-alarm" && payload.repository !== "blaneware/blaneware.github.io") return false;
+  if (
+    payload.repository !== "blaneware/trial-alarm"
+    && payload.repository !== "blaneware/subscription-reminder"
+    && payload.repository !== "blaneware/blaneware.github.io"
+  ) return false;
   if (payload.ref !== "refs/heads/main") return false;
   if (!payload.exp || payload.exp * 1000 < Date.now()) return false;
   const jwk = (await keys()).find((key) => key.kid === header.kid);

@@ -8,7 +8,7 @@ import { findRecurring, parseCsv, rowsFromText } from "../lib/statementScan";
 import { apiBase } from "../lib/storage";
 import type { FoundSubscription, ScanStatus } from "../lib/scanTypes";
 
-const FULL_APP = "https://trial-alarm.apps.grok.bot";
+const FULL_APP = "https://subscription-reminder.apps.grok.bot";
 
 export function FindSubscriptions({ onTrack }: { onTrack: (finds: FoundSubscription[]) => void }) {
   const [open, setOpen] = useState(false);

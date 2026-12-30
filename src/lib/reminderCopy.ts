@@ -1,7 +1,7 @@
 import { TAGLINE, TAGLINE_SUB } from "./brand";
 
-export const SITE_URL = "https://blaneware.github.io/trial-alarm";
-export const API_URL = "https://trial-alarm.apps.grok.bot";
+export const SITE_URL = "https://blaneware.github.io/subscription-reminder";
+export const API_URL = "https://subscription-reminder.apps.grok.bot";
 
 export function confirmUrl(token: string): string {
   return `${SITE_URL}/confirm/?token=${encodeURIComponent(token)}`;

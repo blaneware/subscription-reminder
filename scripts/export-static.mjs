@@ -45,7 +45,7 @@ try {
     STATIC_EXPORT: "1",
     NEXT_PUBLIC_API_BASE: api,
     NEXT_PUBLIC_BASE_PATH: basePath,
-    NEXT_PUBLIC_CANONICAL_ORIGIN: process.env.NEXT_PUBLIC_CANONICAL_ORIGIN || "https://blaneware.github.io/trial-alarm",
+    NEXT_PUBLIC_CANONICAL_ORIGIN: process.env.NEXT_PUBLIC_CANONICAL_ORIGIN || "https://blaneware.github.io/subscription-reminder",
   });
   await rm("dist-static", { recursive: true, force: true });
   await mkdir("dist-static", { recursive: true });

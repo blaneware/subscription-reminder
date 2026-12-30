@@ -1,5 +1,5 @@
 const ALLOWED_ORIGINS = new Set([
-  "https://trial-alarm.apps.grok.bot",
+  "https://subscription-reminder.apps.grok.bot",
   "https://blaneware.github.io",
 ]);
 

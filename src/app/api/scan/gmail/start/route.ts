@@ -4,9 +4,9 @@ import { gmailReady } from "../../../../../lib/scanGates";
 import { scanAllowed, scanClient } from "../../../../../lib/scanLimit";
 
 export async function GET(request: Request) {
-  if (!gmailReady()) return NextResponse.redirect("https://trial-alarm.apps.grok.bot/?scan=soon");
+  if (!gmailReady()) return NextResponse.redirect("https://subscription-reminder.apps.grok.bot/?scan=soon");
   if (!(await scanAllowed(`gmail:${scanClient(request)}`))) {
-    return NextResponse.redirect("https://trial-alarm.apps.grok.bot/?scan=error");
+    return NextResponse.redirect("https://subscription-reminder.apps.grok.bot/?scan=error");
   }
   try {
     const started = await startGmailScan();
@@ -20,6 +20,6 @@ export async function GET(request: Request) {
     });
     return response;
   } catch {
-    return NextResponse.redirect("https://trial-alarm.apps.grok.bot/?scan=error");
+    return NextResponse.redirect("https://subscription-reminder.apps.grok.bot/?scan=error");
   }
 }

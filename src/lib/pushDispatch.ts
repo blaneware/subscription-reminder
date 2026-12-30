@@ -3,7 +3,7 @@ import { sql } from "./db";
 import { getVapidKeys } from "./push";
 import { pushEndpointIsSafe } from "./pushEndpoint";
 
-const VAPID_SUBJECT = "https://blaneware.github.io/trial-alarm/";
+const VAPID_SUBJECT = "https://blaneware.github.io/subscription-reminder/";
 
 export async function dispatchDue(endpoint?: string): Promise<number> {
   const keys = await getVapidKeys();

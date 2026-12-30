@@ -72,16 +72,16 @@ test("Gmail sign-in returns to the GitHub Pages callback", () => {
 });
 
 test("reminder and alert writes need the app origin", () => {
-  const allowed = new Request("https://trial-alarm.apps.grok.bot/api/reminders", {
-    headers: { origin: "https://trial-alarm.apps.grok.bot" },
+  const allowed = new Request("https://subscription-reminder.apps.grok.bot/api/reminders", {
+    headers: { origin: "https://subscription-reminder.apps.grok.bot" },
   });
-  const pages = new Request("https://trial-alarm.apps.grok.bot/api/reminders", {
+  const pages = new Request("https://subscription-reminder.apps.grok.bot/api/reminders", {
     headers: { origin: "https://blaneware.github.io" },
   });
-  const other = new Request("https://trial-alarm.apps.grok.bot/api/reminders", {
+  const other = new Request("https://subscription-reminder.apps.grok.bot/api/reminders", {
     headers: { origin: "https://example.com" },
   });
-  const missing = new Request("https://trial-alarm.apps.grok.bot/api/reminders");
+  const missing = new Request("https://subscription-reminder.apps.grok.bot/api/reminders");
   assert.equal(originAllowed(allowed), true);
   assert.equal(originAllowed(pages), true);
   assert.equal(originAllowed(other), false);

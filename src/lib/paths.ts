@@ -1,7 +1,7 @@
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export const CANONICAL_ORIGIN = (
-  process.env.NEXT_PUBLIC_CANONICAL_ORIGIN || "https://blaneware.github.io/trial-alarm"
+  process.env.NEXT_PUBLIC_CANONICAL_ORIGIN || "https://blaneware.github.io/subscription-reminder"
 ).replace(/\/$/, "");
 
 export function withBase(path: string): string {
