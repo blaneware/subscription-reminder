@@ -10,6 +10,7 @@ import { FALLBACKS, LAST_CHECKED, SERVICES, serviceById } from "../lib/services"
 import { renderShareCard } from "../lib/shareCard";
 import { needsHomeScreenForAlerts } from "../lib/install";
 import { withBase } from "../lib/paths";
+import { XHandle } from "./XHandle";
 import { apiBase, exportList, importList, loadState, randomCode, saveState } from "../lib/storage";
 import type { AlarmItem, AppState, BillingCycle, LengthUnit, PromoKind } from "../lib/types";
 
@@ -468,6 +469,7 @@ export default function TrialApp() {
       </section>
 
       <p className="kicker">The Subscription Guy</p>
+      <XHandle />
       <h1>Trial Alarm</h1>
       <p className="lede">Catch the free trial, intro price, or card promo before the higher charge hits. No account. Your list stays on this phone.</p>
       {homeScreenNeeded ? <p className="card">Add to Home Screen to get alerts.</p> : null}

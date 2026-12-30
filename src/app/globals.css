@@ -89,6 +89,19 @@ a { color: inherit; }
 
 .wrap { width: min(720px, calc(100% - 28px)); margin: 0 auto; padding: 12px 0 48px; }
 .kicker { margin: 16px 0 0; font-size: 16px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.x-handle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  margin: 2px 0 0;
+  padding: 0 2px;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.x-handle svg { display: block; flex: 0 0 auto; }
+.x-handle:hover span, .x-handle:focus-visible span { text-decoration: underline; }
 h1 { margin: 6px 0 8px; font-size: clamp(2rem, 8vw, 3.1rem); line-height: 0.95; letter-spacing: -0.03em; color: var(--text); }
 .lede { margin: 0 0 14px; color: var(--muted); font-size: 16px; }
 
