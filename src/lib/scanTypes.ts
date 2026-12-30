@@ -15,4 +15,5 @@ export type FoundSubscription = {
 export type ScanStatus = {
   plaid: boolean;
   gmail: boolean;
+  plaidMode: "sandbox" | "production" | null;
 };

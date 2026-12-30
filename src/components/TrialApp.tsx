@@ -519,6 +519,30 @@ export default function TrialApp() {
         </div>
       ) : null}
 
+      <div className="brand-row">
+        <img src={withBase("/icon.svg")} alt="" width="40" height="40" />
+        <h1>Subscription Reminder</h1>
+      </div>
+      <p className="kicker">The Subscription Guy</p>
+      <XHandle />
+      <p className="tagline">{TAGLINE}</p>
+      <p className="subline">{TAGLINE_SUB}</p>
+      <ul className="pain-points">
+        {PAIN_POINTS.map((point) => (
+          <li key={point}>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="10" fill="#FFD633" />
+              <path fill="none" stroke="#166534" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="m7.2 12.3 3.1 3.1 6.5-6.6" />
+            </svg>
+            <strong>{point}</strong>
+          </li>
+        ))}
+      </ul>
+      <p className="lede">{HERO_INTRO} No account. Your list stays on this phone.</p>
+      {homeScreenNeeded ? <p className="card">Add to Home Screen to get alerts.</p> : null}
+
+      <FindSubscriptions onTrack={(finds) => trackFinds(finds)} />
+
       <section className="ticket" aria-live="polite">
         <p className="ticket-label">Dodged so far</p>
         <p className="hero-amount">{formatMoney(shownAmount)}</p>
@@ -542,46 +566,33 @@ export default function TrialApp() {
         </div>
       </section>
 
-      <p className="kicker">The Subscription Guy</p>
-      <XHandle />
-      <h1>Subscription Reminder</h1>
-      <p className="tagline">{TAGLINE}</p>
-      <p className="subline">{TAGLINE_SUB}</p>
-      <ul className="pain-points">
-        {PAIN_POINTS.map((point) => (
-          <li key={point}>
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-              <path fill="#FFD633" d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z" />
-              <path fill="none" stroke="#166534" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" d="m8.2 12.2 2.4 2.4 5.2-5.4" />
-            </svg>
-            <strong>{point}</strong>
-          </li>
-        ))}
-      </ul>
-      <p className="lede">{HERO_INTRO} No account. Your list stays on this phone.</p>
-      {homeScreenNeeded ? <p className="card">Add to Home Screen to get alerts.</p> : null}
-
-      <FindSubscriptions onTrack={(finds) => trackFinds(finds)} />
-
-      <section className="card week">
-        <div className="ring" style={{ ["--p" as string]: `${next ? Math.max(8, 100 - Math.min(100, (next.days / 14) * 100)) : 0}%` }}>
-          <span>{next ? `${Math.max(0, next.days)}d` : "—"}</span>
-        </div>
-        <div>
-          <h2>This week</h2>
-          <p className="muted">
-            {next
-              ? `${upcomingThisWeek(items, today).length} charge${upcomingThisWeek(items, today).length === 1 ? "" : "s"} this week. Next: ${next.item.name} in ${Math.max(0, next.days)} day${next.days === 1 ? "" : "s"}.`
-              : "Nothing on the clock yet."}
-          </p>
-          <p><strong>{streak > 0 ? `${streak} week${streak === 1 ? "" : "s"} with no surprise charge` : "Add a charge to start a streak"}</strong></p>
-          {grace > 0 ? <p className="muted">Grace period: {grace} charge{grace === 1 ? "" : "s"} can still be marked if you caught {grace === 1 ? "it" : "them"}.</p> : null}
-          <div className="bar" aria-label={`Progress to ${progress.label}`}>
-            <span style={{ width: `${Math.min(100, (progress.value / progress.max) * 100)}%` }} />
+      {items.length > 0 ? (
+        <section className="card week">
+          <div className="ring" style={{ ["--p" as string]: `${next ? Math.max(8, 100 - Math.min(100, (next.days / 14) * 100)) : 0}%` }}>
+            <span>{next ? `${Math.max(0, next.days)}d` : "—"}</span>
           </div>
-          <p className="small muted">Next badge: {progress.label}</p>
-        </div>
-      </section>
+          <div>
+            <h2>This week</h2>
+            <p className="muted">
+              {next
+                ? `${upcomingThisWeek(items, today).length} charge${upcomingThisWeek(items, today).length === 1 ? "" : "s"} this week. Next: ${next.item.name} in ${Math.max(0, next.days)} day${next.days === 1 ? "" : "s"}.`
+                : "Nothing on the clock yet."}
+            </p>
+            <p><strong>{streak > 0 ? `${streak} week${streak === 1 ? "" : "s"} with no surprise charge` : "Add a charge to start a streak"}</strong></p>
+            {grace > 0 ? <p className="muted">Grace period: {grace} charge{grace === 1 ? "" : "s"} can still be marked if you caught {grace === 1 ? "it" : "them"}.</p> : null}
+            <div className="bar" aria-label={`Progress to ${progress.label}`}>
+              <span style={{ width: `${Math.min(100, (progress.value / progress.max) * 100)}%` }} />
+            </div>
+            <p className="small muted">Next badge: {progress.label}</p>
+          </div>
+        </section>
+      ) : (
+        <section className="card sample-week">
+          <h2>This week</h2>
+          <p><span className="example-tag">Example</span></p>
+          <p>Example: Spotify Premium — $0 for 3 months, then $12.99/mo. Reminder 3 days before.</p>
+        </section>
+      )}
 
       <p className="warn">Deleting an app does not cancel the subscription. Cancel on the official page, or with Apple, Google Play, Roku, or PayPal if they bill you.</p>
 

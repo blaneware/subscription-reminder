@@ -14,7 +14,8 @@ export async function POST(request: Request) {
   const publicToken = body?.publicToken?.trim() ?? "";
   if (!publicToken || publicToken.length > 500) return json({ error: "Missing bank link." }, 400, request);
   try {
-    return json({ finds: await scanPublicToken(publicToken) }, 200, request);
+    const result = await scanPublicToken(publicToken);
+    return json({ finds: result.finds, disconnected: result.disconnected }, 200, request);
   } catch {
     return json({ error: "Could not read recurring charges." }, 502, request);
   }

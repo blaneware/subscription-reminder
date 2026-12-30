@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: `${TAGLINE} ${TAGLINE_SUB}`,
   manifest: withBase("/manifest.webmanifest"),
   appleWebApp: { capable: true, title: APP_SHORT_NAME, statusBarStyle: "default" },
-  icons: { icon: withBase("/icon.svg"), apple: withBase("/icon-192.png") },
+  icons: { icon: withBase("/icon.svg"), apple: withBase("/apple-touch-icon.png") },
 };
 
 export const viewport: Viewport = {

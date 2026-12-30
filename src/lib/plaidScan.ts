@@ -26,17 +26,35 @@ export async function createLinkToken(): Promise<string> {
   return body.link_token;
 }
 
-export async function scanPublicToken(publicToken: string): Promise<FoundSubscription[]> {
+export async function scanPublicToken(publicToken: string): Promise<{ finds: FoundSubscription[]; disconnected: boolean }> {
   if (!plaidReady()) throw new Error("Bank scan is off");
   const exchanged = await plaidPost("/item/public_token/exchange", { public_token: publicToken });
   const accessToken = typeof exchanged.access_token === "string" ? exchanged.access_token : "";
   if (!accessToken) throw new Error("Plaid did not return an access token");
+  let finds: FoundSubscription[] = [];
+  let scanError: unknown;
   try {
     const recurring = await recurringWhenReady(accessToken);
-    return streamsToFinds(recurring);
-  } finally {
-    await plaidPost("/item/remove", { access_token: accessToken }).catch(() => undefined);
+    finds = streamsToFinds(recurring);
+  } catch (error) {
+    scanError = error;
   }
+  const disconnected = await disconnectItem(accessToken);
+  if (scanError) throw scanError;
+  if (!disconnected) throw new Error("Bank link could not be disconnected");
+  return { finds, disconnected };
+}
+
+async function disconnectItem(accessToken: string): Promise<boolean> {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const body = await plaidPost("/item/remove", { access_token: accessToken });
+      if (!body.error_code) return true;
+    } catch {
+      // Retry the disconnect. The scan should not leave the bank link in place.
+    }
+  }
+  return false;
 }
 
 export function streamsToFinds(streams: PlaidStream[]): FoundSubscription[] {
@@ -63,13 +81,15 @@ export function streamsToFinds(streams: PlaidStream[]): FoundSubscription[] {
 }
 
 async function recurringWhenReady(accessToken: string): Promise<PlaidStream[]> {
-  for (let attempt = 0; attempt < 4; attempt += 1) {
+  for (let attempt = 0; attempt < 8; attempt += 1) {
     const body = await plaidPost("/transactions/recurring/get", { access_token: accessToken });
     if (body.error_code === "PRODUCT_NOT_READY") {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       continue;
     }
-    return Array.isArray(body.outflow_streams) ? body.outflow_streams as PlaidStream[] : [];
+    const streams = Array.isArray(body.outflow_streams) ? body.outflow_streams as PlaidStream[] : [];
+    if (streams.length > 0 || attempt === 7) return streams;
+    await new Promise((resolve) => setTimeout(resolve, 1500));
   }
   return [];
 }

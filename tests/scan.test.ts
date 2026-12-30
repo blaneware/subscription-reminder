@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { findRecurring, parseCsv } from "../src/lib/statementScan.ts";
 import { subscriptionFromReceipt } from "../src/lib/receiptScan.ts";
 import { claimMatches, hashClaim } from "../src/lib/gmailScan.ts";
-import { gmailReady, plaidReady } from "../src/lib/scanGates.ts";
+import { gmailReady, plaidEnv, plaidReady } from "../src/lib/scanGates.ts";
 import { matchService } from "../src/lib/serviceMatch.ts";
 import { rowsFromText } from "../src/lib/statementScan.ts";
 
@@ -48,6 +48,7 @@ test("receipt scan keeps only prices and dates that are in the email", () => {
 test("bank and Gmail stay off until their keys exist", () => {
   assert.equal(plaidReady(), false);
   assert.equal(gmailReady(), false);
+  assert.equal(plaidEnv(), "sandbox");
 });
 
 test("YouTube TV is not mistaken for YouTube Premium", () => {

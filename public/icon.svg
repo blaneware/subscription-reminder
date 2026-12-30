@@ -1,6 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#FFF8EC"/>
-  <rect x="8" y="8" width="48" height="48" rx="10" fill="#1A1A1A"/>
-  <rect x="8" y="8" width="10" height="48" fill="#F5C518"/>
-  <text x="36" y="40" text-anchor="middle" font-size="18" font-family="Arial" font-weight="700" fill="#FFE08A">SR</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Subscription Reminder">
+  <rect width="64" height="64" rx="14" fill="#F7F3E8"/>
+  <rect x="12" y="16" width="40" height="36" rx="8" fill="#166534"/>
+  <rect x="12" y="16" width="40" height="10" rx="8" fill="#FFD633"/>
+  <rect x="12" y="22" width="40" height="4" fill="#FFD633"/>
+  <circle cx="22" cy="16" r="3" fill="#166534"/>
+  <circle cx="42" cy="16" r="3" fill="#166534"/>
+  <path d="M23 36.5 29.2 42.5 42 28.5" fill="none" stroke="#FFD633" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

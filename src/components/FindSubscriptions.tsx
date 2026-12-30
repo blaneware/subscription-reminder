@@ -12,7 +12,7 @@ const FULL_APP = "https://trial-alarm.apps.grok.bot";
 
 export function FindSubscriptions({ onTrack }: { onTrack: (finds: FoundSubscription[]) => void }) {
   const [open, setOpen] = useState(false);
-  const [status, setStatus] = useState<ScanStatus>({ plaid: false, gmail: false });
+  const [status, setStatus] = useState<ScanStatus>({ plaid: false, gmail: false, plaidMode: null });
   const [finds, setFinds] = useState<FoundSubscription[] | null>(null);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [note, setNote] = useState("");
@@ -23,7 +23,11 @@ export function FindSubscriptions({ onTrack }: { onTrack: (finds: FoundSubscript
     void fetch(`${apiBase()}/api/scan/status`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data: ScanStatus | null) => {
-        if (data) setStatus({ plaid: Boolean(data.plaid), gmail: Boolean(data.gmail) });
+        if (data) setStatus({
+          plaid: Boolean(data.plaid),
+          gmail: Boolean(data.gmail),
+          plaidMode: data.plaidMode === "sandbox" || data.plaidMode === "production" ? data.plaidMode : null,
+        });
       })
       .catch(() => undefined);
     const scan = new URLSearchParams(window.location.search).get("scan");
@@ -79,9 +83,10 @@ export function FindSubscriptions({ onTrack }: { onTrack: (finds: FoundSubscript
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ publicToken }),
           });
-          const result = (await scan.json()) as { finds?: FoundSubscription[]; error?: string };
+          const result = (await scan.json()) as { finds?: FoundSubscription[]; disconnected?: boolean; error?: string };
           if (!scan.ok) throw new Error(result.error || "Bank scan failed");
           showFinds(result.finds ?? []);
+          setNote(result.disconnected ? "Bank disconnected after the scan." : "The bank scan finished, but the bank link may still be connected.");
         },
       }).open();
       setNote("");
@@ -140,12 +145,18 @@ export function FindSubscriptions({ onTrack }: { onTrack: (finds: FoundSubscript
               {!staticCopy && !status.plaid && !status.gmail ? (
                 <p className="small muted">Bank and Gmail are coming soon. Upload a statement now. The file stays on this device.</p>
               ) : null}
+              {!staticCopy && status.plaid && status.plaidMode === "sandbox" ? (
+                <p className="small muted">Bank scan is in test mode. Real banks cannot connect yet.</p>
+              ) : null}
+              {!staticCopy && status.plaid && !status.gmail ? (
+                <p className="small muted">Gmail is coming soon. Upload a statement now. The file stays on this device.</p>
+              ) : null}
               {staticCopy ? (
                 <p><a className="btn wide" href={FULL_APP}>Open the full app for bank and Gmail</a></p>
               ) : (
                 <>
                   <button className="btn wide" type="button" disabled={!status.plaid} onClick={() => void connectBank()}>
-                    {status.plaid ? "Connect bank" : "Connect bank · Coming soon"}
+                    {status.plaid ? (status.plaidMode === "sandbox" ? "Connect bank · Test mode" : "Connect bank") : "Connect bank · Coming soon"}
                   </button>
                   {status.gmail ? (
                     <a className="btn wide" href={`${apiBase()}/api/scan/gmail/start`}>Connect Gmail</a>
