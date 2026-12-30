@@ -11,3 +11,5 @@ npm run dev
 ```
 
 Email reminders need a confirmation click and include an unsubscribe link. App alerts are optional web push notifications, 3 days and 1 day before the charge. On iPhone, add the site to the Home Screen first.
+
+Find my subscriptions can read a CSV or PDF statement in the browser. The file is not uploaded. Bank scan uses Plaid Sandbox and stays off until `PLAID_SCAN_ENABLED=true` plus `PLAID_CLIENT_ID` and `PLAID_SECRET`. Production Plaid stays off unless `PLAID_ENV=production` and `PLAID_PRODUCTION_APPROVED=true`. Gmail scan stays off until `GMAIL_SCAN_ENABLED=true` plus `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The GitHub Pages copy supports statement upload and links to the full app.
