@@ -104,6 +104,13 @@ a { color: inherit; }
 .x-handle:hover span, .x-handle:focus-visible span { text-decoration: underline; }
 h1 { margin: 6px 0 8px; font-size: clamp(2rem, 8vw, 3.1rem); line-height: 0.95; letter-spacing: -0.03em; color: var(--text); }
 .lede { margin: 0 0 14px; color: var(--muted); font-size: 16px; }
+.scan-panel { margin-top: 12px; display: grid; gap: 8px; }
+.scan-row { display: flex; gap: 10px; align-items: flex-start; min-height: var(--tap); }
+.scan-row input { width: auto; min-height: 0; margin-top: 6px; }
+.scan-row span { display: grid; }
+.scan-upload { display: grid; place-items: center; position: relative; overflow: hidden; }
+.scan-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.btn:disabled { opacity: 1; color: var(--text); background: var(--bg); border-style: dashed; cursor: not-allowed; }
 
 .ticker-shell { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; margin-bottom: 12px; }
 .ticker {

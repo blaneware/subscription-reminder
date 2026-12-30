@@ -10,7 +10,10 @@ import { FALLBACKS, LAST_CHECKED, SERVICES, serviceById } from "../lib/services"
 import { renderShareCard } from "../lib/shareCard";
 import { needsHomeScreenForAlerts } from "../lib/install";
 import { withBase } from "../lib/paths";
+import { FindSubscriptions, scanDate } from "./FindSubscriptions";
 import { XHandle } from "./XHandle";
+import { cancelUrlFor } from "../lib/serviceMatch";
+import type { FoundSubscription } from "../lib/scanTypes";
 import { apiBase, exportList, importList, loadState, randomCode, saveState } from "../lib/storage";
 import type { AlarmItem, AppState, BillingCycle, LengthUnit, PromoKind } from "../lib/types";
 
@@ -281,6 +284,43 @@ export default function TrialApp() {
     if (!reduced) burst();
   }
 
+  function trackFinds(finds: FoundSubscription[]) {
+    if (!state) return;
+    const today = toISODate(todayLocal());
+    const added = finds.flatMap((find) => {
+      const charge = scanDate(find);
+      if (!charge || find.price == null) return [];
+      const item: AlarmItem = {
+        id: randomCode(10),
+        serviceId: find.serviceId,
+        name: find.name,
+        kind: find.trialEnd ? "trial" : "intro",
+        startDate: today,
+        lengthValue: null,
+        lengthUnit: null,
+        endDate: charge,
+        amount: find.price,
+        apr: null,
+        balance: null,
+        cycle: find.cycle ?? "monthly",
+        cancelUrl: cancelUrlFor(find.serviceId),
+        calendarAdded: false,
+        canceledInTime: false,
+        canceledAt: null,
+        example: false,
+        createdAt: today,
+      };
+      return [item];
+    });
+    if (added.length === 0) {
+      showToast("Nothing had both a price and a date, so nothing was added.");
+      return;
+    }
+    saveItems([...added, ...state.items.filter((entry) => !entry.example)]);
+    const monthly = added.reduce((sum, item) => sum + (item.cycle === "yearly" ? item.amount / 12 : item.cycle === "weekly" ? (item.amount * 52) / 12 : item.amount), 0);
+    celebrate(`You are now watching ${formatMoney(monthly)} a month. Nice catch.`);
+  }
+
   function addItem() {
     if (!state) return;
     const amount = Number(draft.amount || 0);
@@ -473,6 +513,8 @@ export default function TrialApp() {
       <h1>Trial Alarm</h1>
       <p className="lede">Catch the free trial, intro price, or card promo before the higher charge hits. No account. Your list stays on this phone.</p>
       {homeScreenNeeded ? <p className="card">Add to Home Screen to get alerts.</p> : null}
+
+      <FindSubscriptions onTrack={(finds) => trackFinds(finds)} />
 
       <section className="card week">
         <div className="ring" style={{ ["--p" as string]: `${next ? Math.max(8, 100 - Math.min(100, (next.days / 14) * 100)) : 0}%` }}>
