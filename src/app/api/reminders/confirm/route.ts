@@ -1,11 +1,12 @@
 import { sql } from "../../../../lib/db";
-import { json, options } from "../../../../lib/http";
+import { json, options, originAllowed } from "../../../../lib/http";
 
 export function OPTIONS(request: Request) {
   return options(request);
 }
 
 export async function POST(request: Request) {
+  if (!originAllowed(request)) return json({ error: "Not allowed." }, 403, request);
   const body = (await request.json().catch(() => null)) as { token?: string } | null;
   const token = body?.token?.trim() ?? "";
   if (!token) return json({ error: "Missing confirmation link." }, 400, request);

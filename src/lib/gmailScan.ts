@@ -47,13 +47,9 @@ export async function gmailClaimOk(state: string, claim: string): Promise<boolea
   return claimMatches(claim, rows[0]?.secret ?? null);
 }
 
-export async function finishGmailScan(code: string, state: string): Promise<void> {
+export async function finishGmailScan(code: string, state: string, claim: string): Promise<void> {
   if (!gmailReady()) throw new Error("Gmail scan is off");
-  const session = await sql<{ id: string }>(
-    "select id from scan_sessions where id = $1 and kind = 'gmail' and created_at > now() - interval '15 minutes'",
-    [state],
-  );
-  if (!session[0]) throw new Error("That Gmail sign-in expired");
+  if (!(await gmailClaimOk(state, claim))) throw new Error("That Gmail sign-in expired");
   const token = await exchangeCode(code);
   try {
     const finds = await readReceipts(token);

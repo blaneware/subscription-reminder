@@ -1,13 +1,15 @@
-import { json, options } from "../../../../lib/http";
+import { json, options, originAllowed } from "../../../../lib/http";
 import { sql } from "../../../../lib/db";
 import { dispatchDue } from "../../../../lib/pushDispatch";
 import { isPushKey, pushEndpointIsSafe } from "../../../../lib/pushEndpoint";
+import { scanAllowed } from "../../../../lib/scanLimit";
 
 export function OPTIONS(request: Request) {
   return options(request);
 }
 
 export async function POST(request: Request) {
+  if (!originAllowed(request)) return json({ error: "Not allowed." }, 403, request);
   const body = (await request.json().catch(() => null)) as {
     endpoint?: string;
     keys?: { p256dh?: string; auth?: string };
@@ -23,6 +25,7 @@ export async function POST(request: Request) {
     [endpoint, p256dh, auth],
   );
   if (!known[0]) return json({ error: "Unknown subscription." }, 403, request);
+  if (!(await scanAllowed(`push:${endpoint}`, 6))) return json({ error: "Try again in a few minutes." }, 429, request);
   const sent = await dispatchDue(endpoint);
   return json({ ok: true, sent }, 200, request);
 }

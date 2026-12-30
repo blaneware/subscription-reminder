@@ -53,7 +53,17 @@ export function readCookie(request: Request, name: string): string {
   return "";
 }
 
+export function originAllowed(request: Request): boolean {
+  const origin = request.headers.get("origin") ?? "";
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  const host = new URL(request.url).hostname;
+  if (host !== "localhost" && host !== "127.0.0.1") return false;
+  return origin.startsWith("http://localhost:") || origin.startsWith("http://127.0.0.1:");
+}
+
 export function clientKey(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || "local";
+  const realIp = request.headers.get("x-real-ip")?.trim() ?? "";
+  if (realIp) return realIp;
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",").map((part) => part.trim()).filter(Boolean) ?? [];
+  return forwarded.at(-1) || "local";
 }

@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { sql } from "../../../lib/db";
-import { cleanEmail, cleanText, clientKey, json, options } from "../../../lib/http";
+import { cleanEmail, cleanText, clientKey, json, options, originAllowed } from "../../../lib/http";
 import { mailReady, sendMail } from "../../../lib/mail";
 import { confirmationText, confirmUrl, oneClickUnsubscribeUrl, unsubscribeUrl } from "../../../lib/reminderCopy";
 
@@ -17,6 +17,7 @@ function chargeDateOk(value: string): boolean {
 }
 
 export async function POST(request: Request) {
+  if (!originAllowed(request)) return json({ error: "Not allowed." }, 403, request);
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const email = cleanEmail(body?.email);
   const serviceName = cleanText(body?.serviceName);
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
   const recentAll = await sql<{ n: string }>(
     "select count(*)::text as n from reminder_optins where created_at > now() - interval '1 day'",
   );
-  if (Number(recentEmail[0]?.n ?? 0) >= 3 || Number(recentClient[0]?.n ?? 0) >= 8 || Number(recentAll[0]?.n ?? 0) >= 120) {
+  if (Number(recentEmail[0]?.n ?? 0) >= 3 || Number(recentClient[0]?.n ?? 0) >= 8 || Number(recentAll[0]?.n ?? 0) >= 40) {
     return json({ error: "That email already has several reminders saved today." }, 429, request);
   }
 

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { findRecurring, parseCsv } from "../src/lib/statementScan.ts";
 import { subscriptionFromReceipt } from "../src/lib/receiptScan.ts";
 import { claimMatches, GMAIL_REDIRECT, gmailAuthUrl, hashClaim } from "../src/lib/gmailScan.ts";
+import { originAllowed } from "../src/lib/http.ts";
 import { gmailReady, plaidEnv, plaidReady } from "../src/lib/scanGates.ts";
 import { matchService } from "../src/lib/serviceMatch.ts";
 import { rowsFromText } from "../src/lib/statementScan.ts";
@@ -68,6 +69,23 @@ test("Gmail sign-in returns to the GitHub Pages callback", () => {
   assert.equal(url.searchParams.get("redirect_uri"), GMAIL_REDIRECT);
   assert.equal(url.searchParams.get("scope"), "https://www.googleapis.com/auth/gmail.readonly");
   assert.equal(url.searchParams.get("state"), "scan-state");
+});
+
+test("reminder and alert writes need the app origin", () => {
+  const allowed = new Request("https://trial-alarm.apps.grok.bot/api/reminders", {
+    headers: { origin: "https://trial-alarm.apps.grok.bot" },
+  });
+  const pages = new Request("https://trial-alarm.apps.grok.bot/api/reminders", {
+    headers: { origin: "https://blaneware.github.io" },
+  });
+  const other = new Request("https://trial-alarm.apps.grok.bot/api/reminders", {
+    headers: { origin: "https://example.com" },
+  });
+  const missing = new Request("https://trial-alarm.apps.grok.bot/api/reminders");
+  assert.equal(originAllowed(allowed), true);
+  assert.equal(originAllowed(pages), true);
+  assert.equal(originAllowed(other), false);
+  assert.equal(originAllowed(missing), false);
 });
 
 test("gmail results need the claim from the browser that started the scan", () => {

@@ -1,13 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "../../../../lib/db";
-import { cleanText, json, options } from "../../../../lib/http";
+import { cleanText, json, options, originAllowed } from "../../../../lib/http";
 import { isPushKey, pushEndpointIsSafe } from "../../../../lib/pushEndpoint";
+import { scanAllowed, scanClient } from "../../../../lib/scanLimit";
 
 export function OPTIONS(request: Request) {
   return options(request);
 }
 
 export async function POST(request: Request) {
+  if (!originAllowed(request)) return json({ error: "Not allowed." }, 403, request);
+  if (!(await scanAllowed(`push-sub:${scanClient(request)}`, 12))) {
+    return json({ error: "Try again in a few minutes." }, 429, request);
+  }
   const body = (await request.json().catch(() => null)) as {
     subscription?: { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
     items?: { serviceName?: string; chargeDate?: string; amountLabel?: string; reminderKind?: string }[];
