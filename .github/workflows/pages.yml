@@ -34,6 +34,8 @@ jobs:
         run: NEXT_PUBLIC_BASE_PATH=/trial-alarm NEXT_PUBLIC_API_BASE=https://trial-alarm.apps.grok.bot npm run export:static
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
