@@ -19,7 +19,6 @@ export function FindSubscriptions({ onTrack }: { onTrack: (finds: FoundSubscript
   const staticCopy = apiBase() !== "";
 
   useEffect(() => {
-    if (staticCopy) return;
     void fetch(`${apiBase()}/api/scan/status`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data: ScanStatus | null) => {
@@ -30,15 +29,24 @@ export function FindSubscriptions({ onTrack }: { onTrack: (finds: FoundSubscript
         });
       })
       .catch(() => undefined);
+    if (staticCopy) return;
     const scan = new URLSearchParams(window.location.search).get("scan");
     if (!scan || scan === "soon" || scan === "error") {
-      if (scan === "error") setNote("Gmail scan did not finish. You can upload a statement instead.");
+      if (scan === "error" || scan === "soon") {
+        setOpen(true);
+        setNote(scan === "soon"
+          ? "Gmail is coming soon. Upload a statement now. The file stays on this device."
+          : "Gmail scan did not finish. You can upload a statement instead.");
+      }
       return;
     }
     void fetch(`${apiBase()}/api/scan/gmail/result?scan=${encodeURIComponent(scan)}`, { credentials: "same-origin" })
       .then((res) => res.json())
       .then((data: { finds?: FoundSubscription[] }) => showFinds(data.finds ?? []))
-      .catch(() => setNote("Could not load the Gmail results."));
+      .catch(() => {
+        setOpen(true);
+        setNote("Could not load the Gmail results.");
+      });
   }, [staticCopy]);
 
   const selected = useMemo(
@@ -148,6 +156,9 @@ export function FindSubscriptions({ onTrack }: { onTrack: (finds: FoundSubscript
               {!staticCopy && status.plaid && status.plaidMode === "sandbox" ? (
                 <p className="small muted">Bank scan is in test mode. Real banks cannot connect yet.</p>
               ) : null}
+              {status.gmail ? (
+                <p className="small muted">Gmail is in Testing mode. Only approved test users can connect until Google verifies the app.</p>
+              ) : null}
               {!staticCopy && status.plaid && !status.gmail ? (
                 <p className="small muted">Gmail is coming soon. Upload a statement now. The file stays on this device.</p>
               ) : null}
@@ -159,7 +170,7 @@ export function FindSubscriptions({ onTrack }: { onTrack: (finds: FoundSubscript
                     {status.plaid ? (status.plaidMode === "sandbox" ? "Connect bank · Test mode" : "Connect bank") : "Connect bank · Coming soon"}
                   </button>
                   {status.gmail ? (
-                    <a className="btn wide" href={`${apiBase()}/api/scan/gmail/start`}>Connect Gmail</a>
+                    <a className="btn wide" href={`${apiBase()}/api/scan/gmail/start`}>Connect Gmail · Test access</a>
                   ) : (
                     <button className="btn wide" type="button" disabled>Connect Gmail · Coming soon</button>
                   )}
@@ -170,10 +181,11 @@ export function FindSubscriptions({ onTrack }: { onTrack: (finds: FoundSubscript
                 <input type="file" accept=".csv,.pdf,text/csv,application/pdf" onChange={(event) => void onFile(event.target.files?.[0])} />
               </label>
               <p className="small muted">This file never leaves your device. Subscription Reminder reads it in this browser only.</p>
+              {note ? <p className="small" role="status">{note}</p> : null}
               <button className="btn wide" type="button" onClick={() => setOpen(false)}>Close</button>
             </>
           )}
-          {note ? <p className="small">{note}</p> : null}
+          {finds && note ? <p className="small" role="status">{note}</p> : null}
         </div>
       ) : null}
     </section>

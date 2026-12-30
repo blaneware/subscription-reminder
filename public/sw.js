@@ -1,4 +1,4 @@
-const CACHE = "trial-alarm-v8";
+const CACHE = "trial-alarm-v9";
 const SHELL = ["./", "./privacy/", "./cancel/", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-192-maskable.png", "./icon-512-maskable.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {
@@ -16,6 +16,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.pathname.includes("/api/")) return;
+  if (url.pathname.endsWith("/gmail-callback.html") || url.searchParams.has("code") || url.searchParams.has("state")) return;
   event.respondWith(
     fetch(request)
       .then((response) => {

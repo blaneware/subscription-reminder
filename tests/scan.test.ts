@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { findRecurring, parseCsv } from "../src/lib/statementScan.ts";
 import { subscriptionFromReceipt } from "../src/lib/receiptScan.ts";
-import { claimMatches, hashClaim } from "../src/lib/gmailScan.ts";
+import { claimMatches, GMAIL_REDIRECT, gmailAuthUrl, hashClaim } from "../src/lib/gmailScan.ts";
 import { gmailReady, plaidEnv, plaidReady } from "../src/lib/scanGates.ts";
 import { matchService } from "../src/lib/serviceMatch.ts";
 import { rowsFromText } from "../src/lib/statementScan.ts";
@@ -60,6 +60,14 @@ test("statement text keeps the price that is printed on the row", () => {
   const rows = rowsFromText("2026-10-12 NETFLIX.COM $15.49\n2026-11-12 NETFLIX.COM $15.49");
   assert.equal(rows.length, 2);
   assert.equal(rows[0].amount, 15.49);
+});
+
+test("Gmail sign-in returns to the GitHub Pages callback", () => {
+  assert.equal(GMAIL_REDIRECT, "https://blaneware.github.io/trial-alarm/gmail-callback.html");
+  const url = new URL(gmailAuthUrl("scan-state"));
+  assert.equal(url.searchParams.get("redirect_uri"), GMAIL_REDIRECT);
+  assert.equal(url.searchParams.get("scope"), "https://www.googleapis.com/auth/gmail.readonly");
+  assert.equal(url.searchParams.get("state"), "scan-state");
 });
 
 test("gmail results need the claim from the browser that started the scan", () => {

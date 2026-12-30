@@ -5,12 +5,12 @@ import { subscriptionFromReceipt } from "./receiptScan";
 import type { FoundSubscription } from "./scanTypes";
 
 const SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
-const REDIRECT = "https://trial-alarm.apps.grok.bot/api/scan/gmail/callback";
+export const GMAIL_REDIRECT = "https://blaneware.github.io/trial-alarm/gmail-callback.html";
 
 export function gmailAuthUrl(state: string): string {
   const params = new URLSearchParams({
     client_id: process.env.GOOGLE_CLIENT_ID ?? "",
-    redirect_uri: REDIRECT,
+    redirect_uri: GMAIL_REDIRECT,
     response_type: "code",
     scope: SCOPE,
     access_type: "online",
@@ -113,7 +113,7 @@ async function exchangeCode(code: string): Promise<string> {
       code,
       client_id: process.env.GOOGLE_CLIENT_ID ?? "",
       client_secret: process.env.GOOGLE_CLIENT_SECRET ?? "",
-      redirect_uri: REDIRECT,
+      redirect_uri: GMAIL_REDIRECT,
       grant_type: "authorization_code",
     }),
   });

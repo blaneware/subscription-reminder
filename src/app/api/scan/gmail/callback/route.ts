@@ -6,7 +6,8 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code") ?? "";
   const state = url.searchParams.get("state") ?? "";
-  if (!code || !scanId(state) || code.length > 2048) {
+  const googleError = url.searchParams.get("error") ?? "";
+  if (googleError || !code || !scanId(state) || code.length > 2048) {
     return NextResponse.redirect("https://trial-alarm.apps.grok.bot/?scan=error");
   }
   try {
