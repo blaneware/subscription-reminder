@@ -257,7 +257,7 @@ export default function TrialApp() {
       );
       if (milestone) {
         modalShown.current = true;
-        celebrate(milestoneLine(milestone) || "Nice milestone");
+        celebrate(milestoneLine(milestone, sum.saved) || "Nice milestone");
         nextState = {
           ...nextState,
           celebratedMilestones: [...state.celebratedMilestones, milestone],
@@ -428,7 +428,7 @@ export default function TrialApp() {
     const milestone = [1000, 500, 100].find(
       (mark) => nextSaved >= mark && !(state?.celebratedMilestones ?? []).includes(mark),
     );
-    const line = `${pickLine("canceled", items.length, { amount: formatMoney(cost) })}${milestone ? ` ${milestoneLine(milestone)}` : ""}`;
+    const line = `${pickLine("canceled", items.length, { amount: formatMoney(cost) })}${milestone ? ` ${milestoneLine(milestone, cost)}` : ""}`;
     if (milestone && state) update({ celebratedMilestones: [...state.celebratedMilestones, milestone] });
     if (!modalShown.current) {
       modalShown.current = true;

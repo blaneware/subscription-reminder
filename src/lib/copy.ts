@@ -1,5 +1,5 @@
 import { diffDays, type YMD } from "./dates";
-import { chargeDateOf } from "./money";
+import { chargeDateOf, formatMoney } from "./money";
 import type { AlarmItem } from "./types";
 
 const LINES = {
@@ -75,9 +75,9 @@ export function encourage(amount: number): string {
   return "That's a big win for your household.";
 }
 
-export function milestoneLine(amount: number): string | null {
-  if (amount >= 1000) return "Congrats, $1,000 club!";
-  if (amount >= 500) return "Congrats, $500 club!";
-  if (amount >= 100) return "Congrats, you just dodged $100!";
+export function milestoneLine(milestone: number, saved: number): string | null {
+  if (milestone >= 1000) return "Congrats, $1,000 club!";
+  if (milestone >= 500) return "Congrats, $500 club!";
+  if (milestone >= 100) return `Congrats, you just dodged ${formatMoney(saved)}!`;
   return null;
 }
