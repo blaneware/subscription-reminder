@@ -1,3 +1,5 @@
+import { withBase } from "../lib/paths";
+
 export function XHandle() {
   return (
     <a
@@ -6,6 +8,20 @@ export function XHandle() {
       target="_blank"
       rel="noopener"
     >
+      <picture>
+        <source
+          type="image/webp"
+          srcSet={`${withBase("/mrsubscriptions.webp")} 1x, ${withBase("/mrsubscriptions-2x.webp")} 2x`}
+        />
+        <img
+          className="avatar"
+          src={withBase("/mrsubscriptions.jpg")}
+          srcSet={`${withBase("/mrsubscriptions-2x.jpg")} 2x`}
+          alt=""
+          width="32"
+          height="32"
+        />
+      </picture>
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
         <path
           fill="currentColor"

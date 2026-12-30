@@ -1,3 +1,7 @@
+import { diffDays, type YMD } from "./dates";
+import { chargeDateOf } from "./money";
+import type { AlarmItem } from "./types";
+
 const LINES = {
   added: [
     "You got this. Reminder's on its way.",
@@ -41,6 +45,23 @@ export function pickLine(
     text = text.replaceAll(`{${name}}`, value);
   }
   return text;
+}
+
+export function statusBanner(items: AlarmItem[], today: YMD): string {
+  const tracked = items.filter((item) => !item.canceledInTime);
+  if (tracked.length === 0) return "Add your first subscription and I'll watch it for you.";
+  const due = tracked
+    .map((item) => {
+      const charge = chargeDateOf(item);
+      return charge ? { item, days: diffDays(today, charge) } : null;
+    })
+    .filter((entry): entry is { item: AlarmItem; days: number } => Boolean(entry) && entry!.days >= 0 && entry!.days <= 7)
+    .sort((a, b) => a.days - b.days || a.item.name.localeCompare(b.item.name));
+  if (due.length === 0) return "Nice work 💪 Nothing renews this week, so your money stays put.";
+  const soonest = due[0];
+  const when = soonest.days === 0 ? "today" : soonest.days === 1 ? "tomorrow" : `in ${soonest.days} days`;
+  const extra = due.length > 1 ? ` +${due.length - 1} more` : "";
+  return `Heads up: ${soonest.item.name} renews ${when}. Cancel or keep, your call.${extra}`;
 }
 
 export function encourage(amount: number): string {

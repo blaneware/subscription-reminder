@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HERO_INTRO, PAIN_POINTS, TAGLINE, TAGLINE_SUB } from "../lib/brand";
 import { badgeProgress, earnedBadges } from "../lib/badges";
-import { encourage, milestoneLine, pickLine } from "../lib/copy";
+import { encourage, milestoneLine, pickLine, statusBanner } from "../lib/copy";
 import { formatLongDate, formatShortDate, parseISODate, todayLocal, toISODate, diffDays } from "../lib/dates";
 import { downloadIcs } from "../lib/ics";
 import { chargeDateOf, costBreakdown, formatMoney, totals } from "../lib/money";
@@ -12,6 +12,7 @@ import { renderShareCard } from "../lib/shareCard";
 import { needsHomeScreenForAlerts } from "../lib/install";
 import { withBase } from "../lib/paths";
 import { FindSubscriptions, scanDate } from "./FindSubscriptions";
+import { ThemeToggle } from "./ThemeToggle";
 import { XHandle } from "./XHandle";
 import { cancelUrlFor } from "../lib/serviceMatch";
 import type { FoundSubscription } from "../lib/scanTypes";
@@ -267,17 +268,15 @@ export default function TrialApp() {
         nextState = { ...nextState, seenBadges: badges.map((badge) => badge.id) };
       }
     }
-    if (state.visitCount > 1 && state.welcomeSeenOn !== todayIso) {
-      const week = upcomingThisWeek(items, today).length;
-      const detail =
-        week === 0
-          ? "No charges are due this week."
-          : `${week} charge${week === 1 ? "" : "s"} coming up this week.`;
-      setWelcome(pickLine("welcome", state.visitCount, { detail }));
+    if (state.welcomeSeenOn !== todayIso) {
+      setWelcome(statusBanner(items, today));
       nextState = { ...nextState, welcomeSeenOn: todayIso };
+    } else if (welcome) {
+      const nextWelcome = statusBanner(items, today);
+      if (nextWelcome !== welcome) setWelcome(nextWelcome);
     }
     if (nextState !== state) setState(nextState);
-  }, [state, badges, sum.saved, items, today]);
+  }, [state, badges, sum.saved, items, today, welcome]);
 
   if (!state) return <main className="wrap"><p>Loading your list…</p></main>;
 
@@ -298,6 +297,14 @@ export default function TrialApp() {
   function showToast(message: string) {
     setToast(message);
     window.setTimeout(() => setToast((current) => (current === message ? "" : current)), 4200);
+  }
+
+  function openStart() {
+    const find = document.getElementById("find");
+    const button = find?.querySelector("button");
+    const target = find ?? document.getElementById("add");
+    target?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    if (button instanceof HTMLButtonElement) button.click();
   }
 
   function celebrate(message: string) {
@@ -578,6 +585,7 @@ export default function TrialApp() {
             ))}
           </div>
         </button>
+        <ThemeToggle />
         <button
           type="button"
           className="ticker-pause"
@@ -590,7 +598,13 @@ export default function TrialApp() {
 
       {welcome ? (
         <div className="banner" role="status">
-          <p>{welcome}</p>
+          {items.every((item) => item.canceledInTime) ? (
+            <button type="button" className="banner-go" onClick={openStart}>
+              {welcome}
+            </button>
+          ) : (
+            <p>{welcome}</p>
+          )}
           <button type="button" onClick={() => setWelcome("")}>Close</button>
         </div>
       ) : null}

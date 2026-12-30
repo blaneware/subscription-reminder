@@ -105,7 +105,7 @@ export function FindSubscriptions({ onTrack }: { onTrack: (finds: FoundSubscript
   }
 
   return (
-    <section className="card">
+    <section className="card" id="find">
       <button className="btn yellow wide" type="button" onClick={() => { setOpen(true); setFinds(null); setNote(""); }}>
         Find my subscriptions
       </button>
