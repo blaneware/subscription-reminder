@@ -1,0 +1,78 @@
+import type { AlarmItem, AppState } from "./types";
+
+const KEY = "trial-alarm-v1";
+
+export function randomCode(length = 8): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(length);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
+}
+
+export function emptyState(): AppState {
+  return {
+    version: 1,
+    items: [],
+    inviteCode: randomCode(),
+    visitorId: randomCode(12),
+    friendsHelped: 0,
+    visitCount: 0,
+    lastOpenDate: null,
+    seenBadges: [],
+    celebratedMilestones: [],
+    celebratedFriends: 0,
+    welcomeSeenOn: null,
+    installDismissed: false,
+    pushEnabled: false,
+    shareServiceNames: false,
+    perkEmailJoined: false,
+  };
+}
+
+export function loadState(): AppState {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return emptyState();
+    const parsed = JSON.parse(raw) as Partial<AppState>;
+    const base = emptyState();
+    return {
+      ...base,
+      ...parsed,
+      version: 1,
+      items: Array.isArray(parsed.items) ? parsed.items.filter(isItem) : [],
+      inviteCode: parsed.inviteCode || base.inviteCode,
+      visitorId: parsed.visitorId || base.visitorId,
+      celebratedFriends: typeof parsed.celebratedFriends === "number" ? parsed.celebratedFriends : 0,
+    };
+  } catch {
+    return emptyState();
+  }
+}
+
+export function saveState(state: AppState): void {
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+
+function isItem(value: unknown): value is AlarmItem {
+  if (!value || typeof value !== "object") return false;
+  const item = value as AlarmItem;
+  return typeof item.id === "string" && typeof item.name === "string" && typeof item.startDate === "string";
+}
+
+export function exportList(items: AlarmItem[]): string {
+  return JSON.stringify({ app: "trial-alarm", version: 1, items }, null, 2);
+}
+
+export function importList(raw: string): AlarmItem[] {
+  const parsed = JSON.parse(raw) as { items?: unknown };
+  if (!parsed || !Array.isArray(parsed.items)) throw new Error("That file is not a Trial Alarm list.");
+  const items = parsed.items.filter(isItem);
+  if (items.length === 0) throw new Error("No saved items were found in that file.");
+  return items;
+}
+
+export function apiBase(): string {
+  if (typeof window === "undefined") return "";
+  const fromWindow = (window as unknown as { TRIAL_ALARM_API?: string }).TRIAL_ALARM_API;
+  return (fromWindow || "").replace(/\/$/, "");
+}

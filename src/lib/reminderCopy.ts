@@ -1,0 +1,39 @@
+export const SITE_URL = "https://blaneware.github.io/trial-alarm";
+export const API_URL = "https://trial-alarm.apps.grok.bot";
+
+export function confirmUrl(token: string): string {
+  return `${SITE_URL}/confirm/?token=${encodeURIComponent(token)}`;
+}
+
+export function unsubscribeUrl(token: string): string {
+  return `${SITE_URL}/unsubscribe/?token=${encodeURIComponent(token)}`;
+}
+
+export function oneClickUnsubscribeUrl(token: string): string {
+  return `${API_URL}/api/unsubscribe?token=${encodeURIComponent(token)}`;
+}
+
+export function confirmationText(serviceName: string, chargeDate: string, confirm: string, unsubscribe: string): string {
+  return [
+    "Confirm your Trial Alarm reminder.",
+    "",
+    `${serviceName} charges on ${chargeDate}.`,
+    "Open this link to turn the reminder on:",
+    confirm,
+    "",
+    "If you did not ask for this, ignore this email or unsubscribe:",
+    unsubscribe,
+    "",
+    "Trial Alarm stores only the email, item name, and charge date.",
+  ].join("\n");
+}
+
+export function reminderText(serviceName: string, chargeDate: string, days: number, unsubscribe: string): string {
+  return [
+    `${serviceName} charges in ${days} day${days === 1 ? "" : "s"}, on ${chargeDate}.`,
+    "Cancel on the official page before that date if you do not want the charge.",
+    "",
+    `Unsubscribe: ${unsubscribe}`,
+  ].join("\n");
+}
+
