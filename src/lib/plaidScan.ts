@@ -17,7 +17,7 @@ export async function createLinkToken(): Promise<string> {
   if (!plaidReady()) throw new Error("Bank scan is off");
   const body = await plaidPost("/link/token/create", {
     user: { client_user_id: randomUUID() },
-    client_name: "Trial Alarm",
+    client_name: "Subscription Reminder",
     products: ["transactions"],
     country_codes: ["US"],
     language: "en",

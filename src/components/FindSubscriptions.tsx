@@ -136,7 +136,7 @@ export function FindSubscriptions({ onTrack }: { onTrack: (finds: FoundSubscript
           ) : (
             <>
               <h2>Find my subscriptions</h2>
-              <p className="muted">One tap. No passwords typed into Trial Alarm.</p>
+              <p className="muted">One tap. No passwords typed into Subscription Reminder.</p>
               {!staticCopy && !status.plaid && !status.gmail ? (
                 <p className="small muted">Bank and Gmail are coming soon. Upload a statement now. The file stays on this device.</p>
               ) : null}
@@ -158,7 +158,7 @@ export function FindSubscriptions({ onTrack }: { onTrack: (finds: FoundSubscript
                 Upload a statement
                 <input type="file" accept=".csv,.pdf,text/csv,application/pdf" onChange={(event) => void onFile(event.target.files?.[0])} />
               </label>
-              <p className="small muted">This file never leaves your device. Trial Alarm reads it in this browser only.</p>
+              <p className="small muted">This file never leaves your device. Subscription Reminder reads it in this browser only.</p>
               <button className="btn wide" type="button" onClick={() => setOpen(false)}>Close</button>
             </>
           )}

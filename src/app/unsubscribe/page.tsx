@@ -27,7 +27,7 @@ export default function UnsubscribePage() {
         >
           Unsubscribe from reminder emails
         </button>
-        <p><a href={withBase("/")}>Back to Trial Alarm</a></p>
+        <p><a href={withBase("/")}>Back to Subscription Reminder</a></p>
       </div>
     </main>
   );

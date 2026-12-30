@@ -65,7 +65,7 @@ export function exportList(items: AlarmItem[]): string {
 
 export function importList(raw: string): AlarmItem[] {
   const parsed = JSON.parse(raw) as { items?: unknown };
-  if (!parsed || !Array.isArray(parsed.items)) throw new Error("That file is not a Trial Alarm list.");
+  if (!parsed || !Array.isArray(parsed.items)) throw new Error("That file is not a Subscription Reminder list.");
   const items = parsed.items.filter(isItem);
   if (items.length === 0) throw new Error("No saved items were found in that file.");
   return items;

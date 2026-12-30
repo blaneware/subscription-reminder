@@ -9,7 +9,7 @@ import { LAST_CHECKED, SERVICES } from "../../lib/services";
 export default function CancelIndexPage() {
   return (
     <main className="wrap">
-      <p className="kicker">Trial Alarm</p>
+      <p className="kicker">Subscription Reminder</p>
       <h1>Cancel before the trial ends</h1>
       <p className="lede">Official cancel and manage pages, checked {LAST_CHECKED}. Trial lengths change, so confirm the date on your signup screen.</p>
       <div className="card">
@@ -19,7 +19,7 @@ export default function CancelIndexPage() {
           </p>
         ))}
       </div>
-      <p><a href={withBase("/")}>Back to Trial Alarm</a></p>
+      <p><a href={withBase("/")}>Back to Subscription Reminder</a></p>
     </main>
   );
 }

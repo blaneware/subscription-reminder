@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   const token = new URL(request.url).searchParams.get("token") ?? "";
   const result = await unsubscribe(token.trim());
   if (result.status !== 200) return result;
-  return new Response("You're unsubscribed. No more Trial Alarm reminder emails.", {
+  return new Response("You're unsubscribed. No more Subscription Reminder emails.", {
     status: 200,
     headers: { ...corsHeaders(), "content-type": "text/plain; charset=utf-8" },
   });

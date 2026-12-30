@@ -39,7 +39,7 @@ export async function dispatchDue(endpoint?: string): Promise<number> {
       await sendNotification(
         { endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } },
         JSON.stringify({
-          title: "Trial Alarm",
+          title: "Subscription Reminder",
           body: `${row.service_name} charges in ${row.days} day${row.days === 1 ? "" : "s"} · ${row.amount_label}`,
         }),
         { TTL: 60 * 60 * 24, urgency: "high" },

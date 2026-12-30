@@ -22,7 +22,7 @@ export async function sendMail(input: {
         "api-key": brevo,
       },
       body: JSON.stringify({
-        sender: { email: from, name: "Trial Alarm" },
+        sender: { email: from, name: "Subscription Reminder" },
         to: [{ email: input.to }],
         subject: input.subject,
         textContent: input.text,
@@ -44,7 +44,7 @@ export async function sendMail(input: {
       "content-type": "application/json",
     },
     body: JSON.stringify({
-      from: `Trial Alarm <${from}>`,
+      from: `Subscription Reminder <${from}>`,
       to: [input.to],
       subject: input.subject,
       text: input.text,

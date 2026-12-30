@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const service = serviceById(slug);
   return {
-    title: service ? `How to cancel ${service.name} before your free trial ends` : "Trial Alarm",
+    title: service ? `How to cancel ${service.name} before your free trial ends` : "Subscription Reminder",
     alternates: { canonical: canonicalUrl(`/cancel/${slug}`) },
   };
 }
@@ -22,7 +22,7 @@ export default async function CancelServicePage({ params }: { params: Promise<{ 
   if (!service) notFound();
   return (
     <main className="wrap">
-      <p className="kicker">Trial Alarm</p>
+      <p className="kicker">Subscription Reminder</p>
       <h1>How to cancel {service.name} before your free trial ends</h1>
       <div className="card">
         <p>{service.verifiedFact}</p>
@@ -39,7 +39,7 @@ export default async function CancelServicePage({ params }: { params: Promise<{ 
         <p className="small muted">Last checked: {LAST_CHECKED}</p>
         <p className="small">If Apple, Google Play, Roku, or PayPal bills you, cancel with them. Deleting the app does not cancel the charge.</p>
       </div>
-      <p><a href={withBase("/cancel")}>All cancel pages</a> · <a href={withBase("/")}>Trial Alarm</a></p>
+      <p><a href={withBase("/cancel")}>All cancel pages</a> · <a href={withBase("/")}>Subscription Reminder</a></p>
     </main>
   );
 }

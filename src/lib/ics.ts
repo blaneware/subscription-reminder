@@ -85,7 +85,7 @@ export function buildIcs(items: AlarmItem[]): string {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Trial Alarm//EN",
+    "PRODID:-//Subscription Reminder//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     ...events,

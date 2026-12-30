@@ -1,4 +1,4 @@
-name: Trial Alarm reminders
+name: Subscription Reminder reminders
 
 on:
   schedule:
@@ -13,7 +13,7 @@ jobs:
   dispatch:
     runs-on: ubuntu-latest
     steps:
-      - name: Ask Trial Alarm to send due reminders
+      - name: Ask Subscription Reminder to send due reminders
         run: |
           token="$(curl -sS -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
             "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=trial-alarm-reminders" | python3 -c 'import json,sys; print(json.load(sys.stdin)["value"])')"

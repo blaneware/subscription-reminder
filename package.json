@@ -2,7 +2,7 @@
   "name": "trial-alarm",
   "version": "1.0.0",
   "private": true,
-  "description": "Trial Alarm: catch free trials, intro prices, 0% APR promos, and first-year card fees before the higher charge hits.",
+  "description": "Subscription Reminder by The Subscription Guy. I watch the renewals. You keep the cash.",
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/migrate.mjs",

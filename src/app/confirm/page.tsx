@@ -27,7 +27,7 @@ export default function ConfirmPage() {
         >
           Confirm this reminder
         </button>
-        <p><a href={withBase("/")}>Back to Trial Alarm</a></p>
+        <p><a href={withBase("/")}>Back to Subscription Reminder</a></p>
       </div>
     </main>
   );

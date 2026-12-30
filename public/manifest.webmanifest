@@ -1,7 +1,7 @@
 {
-  "name": "Trial Alarm",
-  "short_name": "Trial Alarm",
-  "description": "Catch free trials and promo charges before they hit.",
+  "name": "Subscription Reminder",
+  "short_name": "Sub Reminder",
+  "description": "I watch the renewals. You keep the cash.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

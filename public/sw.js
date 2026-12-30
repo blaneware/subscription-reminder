@@ -1,4 +1,4 @@
-const CACHE = "trial-alarm-v4";
+const CACHE = "trial-alarm-v5";
 const SHELL = ["./", "./privacy/", "./cancel/", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -28,7 +28,7 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  let data = { title: "Trial Alarm", body: "A charge is coming up. You've got this." };
+  let data = { title: "Subscription Reminder", body: "A charge is coming up. You've got this." };
   try {
     if (event.data) data = { ...data, ...event.data.json() };
   } catch {

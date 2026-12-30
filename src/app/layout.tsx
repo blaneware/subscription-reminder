@@ -4,10 +4,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(`${CANONICAL_ORIGIN}/`),
-  title: "Trial Alarm",
-  description: "Catch free trials, intro prices, 0% APR promos, and first-year card fees before the higher charge hits. No account needed.",
+  title: "Subscription Reminder by The Subscription Guy",
+  description: "I watch the renewals. You keep the cash.",
   manifest: withBase("/manifest.webmanifest"),
-  appleWebApp: { capable: true, title: "Trial Alarm", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Sub Reminder", statusBarStyle: "default" },
   icons: { icon: withBase("/icon.svg"), apple: withBase("/icon-192.png") },
 };
 
@@ -21,7 +21,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
-        <meta property="og:title" content="Trial Alarm" />
+        <meta property="og:title" content="Subscription Reminder by The Subscription Guy" />
+        <meta property="og:description" content="I watch the renewals. You keep the cash." />
         <meta property="og:url" content={`${CANONICAL_ORIGIN}/`} />
         <meta property="og:image" content={`${CANONICAL_ORIGIN}/og.jpg`} />
         <meta property="og:image:type" content="image/jpeg" />

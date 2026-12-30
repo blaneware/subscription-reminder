@@ -15,7 +15,7 @@ export function oneClickUnsubscribeUrl(token: string): string {
 
 export function confirmationText(serviceName: string, chargeDate: string, confirm: string, unsubscribe: string): string {
   return [
-    "Confirm your Trial Alarm reminder.",
+    "Confirm your Subscription Reminder.",
     "",
     `${serviceName} charges on ${chargeDate}.`,
     "Open this link to turn the reminder on:",
@@ -24,7 +24,7 @@ export function confirmationText(serviceName: string, chargeDate: string, confir
     "If you did not ask for this, ignore this email or unsubscribe:",
     unsubscribe,
     "",
-    "Trial Alarm stores only the email, item name, and charge date.",
+    "Subscription Reminder stores only the email, item name, and charge date.",
   ].join("\n");
 }
 

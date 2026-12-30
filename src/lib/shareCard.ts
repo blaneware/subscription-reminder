@@ -37,8 +37,8 @@ export async function renderShareCard(input: ShareCardInput): Promise<Blob> {
   }
 
   ctx.fillStyle = "#111111";
-  ctx.font = '800 36px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText("TRIAL ALARM", 140, 170);
+  ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText("SUBSCRIPTION REMINDER", 140, 170);
   ctx.font = '600 28px Inter, sans-serif';
   ctx.fillStyle = "#555555";
   ctx.fillText("Savings ticket", 140, 214);
@@ -81,7 +81,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<Blob> {
 
   ctx.fillStyle = "#111111";
   ctx.font = "600 26px Inter, sans-serif";
-  ctx.fillText("Catch the charge before it catches you.", 72, 980);
+  ctx.fillText("I watch the renewals. You keep the cash.", 72, 980);
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("Could not make the share image.");

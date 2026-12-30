@@ -404,22 +404,22 @@ export default function TrialApp() {
       atRisk: sum.atRisk,
       caught: sum.caught,
       badge: badges.at(-1)?.name ?? "First Catch",
-      appUrl: appUrl || "Trial Alarm",
+      appUrl: appUrl || "Subscription Reminder",
       serviceNames: state?.shareServiceNames ? items.map((item) => item.name) : [],
     });
-    const file = new File([blob], "trial-alarm.png", { type: "image/png" });
+    const file = new File([blob], "subscription-reminder.png", { type: "image/png" });
     const text =
       sum.saved > 0
         ? `I just dodged ${formatMoney(sum.saved)} in surprise charges this year. Free tool: ${appUrl}`
         : `I'm tracking ${formatMoney(sum.atRisk)} in surprise charges so they don't sneak up. Free tool: ${appUrl}`;
     if (navigator.share && navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ text, files: [file], title: "Trial Alarm" });
+      await navigator.share({ text, files: [file], title: "Subscription Reminder" });
       return;
     }
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "trial-alarm.png";
+    link.download = "subscription-reminder.png";
     link.click();
     URL.revokeObjectURL(url);
     setShareOpen(true);
@@ -510,8 +510,8 @@ export default function TrialApp() {
 
       <p className="kicker">The Subscription Guy</p>
       <XHandle />
-      <h1>Trial Alarm</h1>
-      <p className="lede">Catch the free trial, intro price, or card promo before the higher charge hits. No account. Your list stays on this phone.</p>
+      <h1>Subscription Reminder</h1>
+      <p className="lede">I watch the renewals. You keep the cash. No account. Your list stays on this phone.</p>
       {homeScreenNeeded ? <p className="card">Add to Home Screen to get alerts.</p> : null}
 
       <FindSubscriptions onTrack={(finds) => trackFinds(finds)} />
@@ -636,7 +636,7 @@ export default function TrialApp() {
         })}
         <div className="row" style={{ marginTop: 12 }}>
           <button className="btn" type="button" onClick={() => {
-            if (downloadIcs("trial-alarm.ics", items)) {
+            if (downloadIcs("subscription-reminder.ics", items)) {
               saveItems(items.map((item) => ({ ...item, calendarAdded: true })));
               const line = pickLine("calendar", items.length);
               if (!modalShown.current) {
@@ -650,7 +650,7 @@ export default function TrialApp() {
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
             link.href = url;
-            link.download = "trial-alarm-list.json";
+            link.download = "subscription-reminder-list.json";
             link.click();
             URL.revokeObjectURL(url);
           }}>Export list</button>
@@ -688,7 +688,7 @@ export default function TrialApp() {
 
       <section className="card">
         <h2>Perks are coming</h2>
-        <p>Swag, beta access, and partner deals may come later for people who use Trial Alarm. Nothing is promised yet, and there is no drawing or giveaway.</p>
+        <p>Swag, beta access, and partner deals may come later for people who use Subscription Reminder. Nothing is promised yet, and there is no drawing or giveaway.</p>
         <p>Your perk status: {badges.at(-1)?.name ?? "Getting started"} · {state.friendsHelped} invite{state.friendsHelped === 1 ? "" : "s"}</p>
         <PerkForm onJoined={() => update({ perkEmailJoined: true })} joined={state.perkEmailJoined} badges={badges.at(-1)?.name ?? "Getting started"} invites={state.friendsHelped} />
       </section>
@@ -696,7 +696,7 @@ export default function TrialApp() {
       <section className="card">
         <h2>App alerts</h2>
         {homeScreenNeeded ? (
-          <p>Add to Home Screen to get alerts. In Safari, tap Share, then Add to Home Screen, then open Trial Alarm from that icon.</p>
+          <p>Add to Home Screen to get alerts. In Safari, tap Share, then Add to Home Screen, then open Subscription Reminder from that icon.</p>
         ) : (
           <p>Turn on alerts to get a notification 3 days and 1 day before a charge. Calendar files stay the reliable fallback.</p>
         )}
@@ -750,7 +750,7 @@ export default function TrialApp() {
       {shareOpen ? (
         <div className="modal-back" role="dialog" aria-label="Share">
           <div className="modal">
-            <h2>Share Trial Alarm</h2>
+            <h2>Share Subscription Reminder</h2>
             <label><input type="checkbox" checked={state.shareServiceNames} onChange={(event) => update({ shareServiceNames: event.target.checked })} /> Include service names</label>
             <ShareLinks amount={sum.saved > 0 ? sum.saved : sum.atRisk} saved={sum.saved > 0} url={appUrl} />
             <button className="btn wide" type="button" onClick={() => setShareOpen(false)}>Close</button>
