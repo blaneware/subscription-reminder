@@ -22,7 +22,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
-        <script src={withBase("/theme.js")} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{localStorage.removeItem("trial-alarm-theme")}catch(e){}document.documentElement.removeAttribute("data-theme");',
+          }}
+        />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F3E8" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14130f" />
         <meta name="referrer" content="no-referrer-when-downgrade" />
         <meta property="og:title" content={APP_TITLE} />
         <meta property="og:description" content={`${TAGLINE} ${TAGLINE_SUB}`} />

@@ -12,7 +12,6 @@ import { renderShareCard } from "../lib/shareCard";
 import { needsHomeScreenForAlerts } from "../lib/install";
 import { withBase } from "../lib/paths";
 import { FindSubscriptions, scanDate } from "./FindSubscriptions";
-import { ThemeToggle } from "./ThemeToggle";
 import { XHandle } from "./XHandle";
 import { cancelUrlFor } from "../lib/serviceMatch";
 import type { FoundSubscription } from "../lib/scanTypes";
@@ -585,7 +584,6 @@ export default function TrialApp() {
             ))}
           </div>
         </button>
-        <ThemeToggle />
         <button
           type="button"
           className="ticker-pause"
