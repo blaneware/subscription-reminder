@@ -5,10 +5,10 @@
   "description": "Subscription Reminder by The Subscription Guy. I watch the renewals. You keep the cash.",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/migrate.mjs",
+    "build": "node scripts/sync-brand.mjs && next build && node scripts/migrate.mjs",
     "start": "next start",
     "test": "tsx --test tests/*.test.ts",
-    "export:static": "node scripts/export-static.mjs"
+    "export:static": "node scripts/sync-brand.mjs && node scripts/export-static.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",

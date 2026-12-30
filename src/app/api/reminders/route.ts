@@ -13,6 +13,7 @@ export async function POST(request: Request) {
   const email = cleanEmail(body?.email);
   const serviceName = cleanText(body?.serviceName);
   const chargeDate = typeof body?.chargeDate === "string" ? body.chargeDate : "";
+  const reminderKind = body?.reminderKind === "bonus" ? "bonus" : "charge";
   if (!email || !serviceName || !/^\d{4}-\d{2}-\d{2}$/.test(chargeDate)) {
     return json({ error: "Enter an email, a service name, and a charge date." }, 400);
   }
@@ -28,9 +29,9 @@ export async function POST(request: Request) {
   const unsubscribeToken = randomUUID();
   await sql(
     `insert into reminder_optins
-      (id, email, service_name, charge_date, unsubscribe_token, confirm_token)
-     values ($1, $2, $3, $4, $5, $6)`,
-    [randomUUID(), email, serviceName, chargeDate, unsubscribeToken, confirmToken],
+      (id, email, service_name, charge_date, unsubscribe_token, confirm_token, reminder_kind)
+     values ($1, $2, $3, $4, $5, $6, $7)`,
+    [randomUUID(), email, serviceName, chargeDate, unsubscribeToken, confirmToken, reminderKind],
   );
 
   if (!mailReady()) {
@@ -45,7 +46,7 @@ export async function POST(request: Request) {
     await sendMail({
       to: email,
       subject: `Confirm your ${serviceName} reminder`,
-      text: confirmationText(serviceName, chargeDate, confirmUrl(confirmToken), unsubscribeUrl(unsubscribeToken)),
+      text: confirmationText(serviceName, chargeDate, confirmUrl(confirmToken), unsubscribeUrl(unsubscribeToken), reminderKind),
       unsubscribeUrl: oneClickUnsubscribeUrl(unsubscribeToken),
     });
   } catch {

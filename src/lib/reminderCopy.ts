@@ -13,11 +13,21 @@ export function oneClickUnsubscribeUrl(token: string): string {
   return `${API_URL}/api/unsubscribe?token=${encodeURIComponent(token)}`;
 }
 
-export function confirmationText(serviceName: string, chargeDate: string, confirm: string, unsubscribe: string): string {
+export function confirmationText(
+  serviceName: string,
+  chargeDate: string,
+  confirm: string,
+  unsubscribe: string,
+  reminderKind: "charge" | "bonus" = "charge",
+): string {
+  const when =
+    reminderKind === "bonus"
+      ? `${serviceName} spend deadline is ${chargeDate}.`
+      : `${serviceName} charges on ${chargeDate}.`;
   return [
     "Confirm your Subscription Reminder.",
     "",
-    `${serviceName} charges on ${chargeDate}.`,
+    when,
     "Open this link to turn the reminder on:",
     confirm,
     "",
@@ -28,7 +38,21 @@ export function confirmationText(serviceName: string, chargeDate: string, confir
   ].join("\n");
 }
 
-export function reminderText(serviceName: string, chargeDate: string, days: number, unsubscribe: string): string {
+export function reminderText(
+  serviceName: string,
+  chargeDate: string,
+  days: number,
+  unsubscribe: string,
+  reminderKind: "charge" | "bonus" = "charge",
+): string {
+  if (reminderKind === "bonus") {
+    return [
+      `${serviceName} spend deadline is in ${days} day${days === 1 ? "" : "s"}, on ${chargeDate}.`,
+      "Check the amount you still need to spend. Use the terms from your card offer. This reminder does not guess those terms.",
+      "",
+      `Unsubscribe: ${unsubscribe}`,
+    ].join("\n");
+  }
   return [
     `${serviceName} charges in ${days} day${days === 1 ? "" : "s"}, on ${chargeDate}.`,
     "Cancel on the official page before that date if you do not want the charge.",

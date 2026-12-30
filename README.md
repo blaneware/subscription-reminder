@@ -1,6 +1,6 @@
 # Subscription Reminder
 
-Subscription Reminder by The Subscription Guy (@MrSubscriptions). I watch the renewals. You keep the cash. Add a free trial, intro price, promo APR, or first-year card fee, then cancel on the official page before the higher charge hits.
+Subscription Reminder by The Subscription Guy (@MrSubscriptions). I watch the renewals. You keep the cash. Track subscriptions, free trials, intro prices, promo APRs, first-year card fees, and card sign-up bonuses. It watches every subscription, trial, promo rate, and card bonus in one place. The tagline lives in `src/lib/brand.ts`.
 
 The public site is https://blaneware.github.io/trial-alarm/. Reminder sending lives at https://trial-alarm.apps.grok.bot.
 

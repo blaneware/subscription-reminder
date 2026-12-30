@@ -1,3 +1,4 @@
+import { TAGLINE } from "./brand";
 import { formatMoney } from "./money";
 
 export type ShareCardInput = {
@@ -81,7 +82,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<Blob> {
 
   ctx.fillStyle = "#111111";
   ctx.font = "600 26px Inter, sans-serif";
-  ctx.fillText("I watch the renewals. You keep the cash.", 72, 980);
+  ctx.fillText(TAGLINE, 72, 980);
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("Could not make the share image.");

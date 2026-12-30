@@ -3,6 +3,7 @@ import {
   addMonths,
   compareDates,
   diffDays,
+  formatShortDate,
   parseISODate,
   toISODate,
   type YMD,
@@ -42,7 +43,7 @@ export function chargesInNextYear(item: AlarmItem, today: YMD): YMD[] {
   const windowEnd = addMonths(today, 12);
   const dates: YMD[] = [];
 
-  if (item.kind === "annual_fee" || item.kind === "apr") {
+  if (item.kind === "annual_fee" || item.kind === "apr" || item.kind === "signup_bonus") {
     if (compareDates(charge, today) >= 0 && compareDates(charge, windowEnd) < 0) {
       dates.push(charge);
     }
@@ -110,11 +111,41 @@ export function costBreakdown(item: AlarmItem, today: YMD): CostBreakdown {
     };
   }
 
+  if (item.kind === "signup_bonus") {
+    const bonus = Math.max(0, item.bonusAmount ?? item.amount);
+    const minSpend = Math.max(0, item.minSpend ?? 0);
+    const spent = Math.max(0, item.spentSoFar ?? 0);
+    const left = roundMoney(Math.max(0, minSpend - spent));
+    const met = minSpend > 0 && spent >= minSpend;
+    const deadline = chargeDate ? formatShortDate(chargeDate) : "the deadline you entered";
+    return {
+      chargeDate,
+      daysUntil,
+      chargeAmount: bonus,
+      forgetCost: bonus,
+      chargeCount: 1,
+      estimate: false,
+      math: met
+        ? `Spent ${formatMoney(spent)} of the ${formatMoney(minSpend)} minimum. The spend is met. The ${formatMoney(bonus)} bonus stays on the list until you mark it earned. These figures are the ones you entered.`
+        : `Spend ${formatMoney(minSpend)} by ${deadline} to earn ${formatMoney(bonus)}. Spent so far ${formatMoney(spent)}. ${formatMoney(left)} left. If the deadline passes short, ${formatMoney(bonus)} is the amount at risk. These figures are the ones you entered.`,
+    };
+  }
+
   const dates = chargesInNextYear(item, today);
   const price = Math.max(0, item.amount);
   const forgetCost = roundMoney(price * dates.length);
   const cycleLabel =
     item.cycle === "weekly" ? "week" : item.cycle === "yearly" ? "year" : "month";
+  const renewWord = item.kind === "subscription" ? "renews" : "charges";
+  const hike = item.kind === "subscription" && item.priceHikeNote?.trim()
+    ? ` Price note: ${item.priceHikeNote.trim()}`
+    : "";
+  const kindLead =
+    item.kind === "intro"
+      ? "After the intro price ends, "
+      : item.kind === "trial"
+        ? "After the trial ends, "
+        : "";
   return {
     chargeDate,
     daysUntil,
@@ -124,8 +155,8 @@ export function costBreakdown(item: AlarmItem, today: YMD): CostBreakdown {
     estimate: false,
     math:
       dates.length === 0
-        ? `No ${formatMoney(price)} charge falls in the next 12 months from today.`
-        : `${dates.length} ${cycleLabel}${dates.length === 1 ? "" : "s"} × ${formatMoney(price)} = ${formatMoney(forgetCost)} if this renews through the next 12 months.`,
+        ? `No ${formatMoney(price)} charge falls in the next 12 months from today.${hike}`
+        : `${kindLead}${dates.length} ${cycleLabel}${dates.length === 1 ? "" : "s"} × ${formatMoney(price)} = ${formatMoney(forgetCost)} if this ${renewWord} through the next 12 months.${hike}`,
   };
 }
 

@@ -1,6 +1,7 @@
-export type PromoKind = "trial" | "intro" | "apr" | "annual_fee";
+export type PromoKind = "trial" | "subscription" | "intro" | "apr" | "annual_fee" | "signup_bonus";
 export type BillingCycle = "weekly" | "monthly" | "yearly";
 export type LengthUnit = "days" | "months";
+export type ReminderKind = "charge" | "bonus";
 
 export type AlarmItem = {
   id: string;
@@ -21,6 +22,10 @@ export type AlarmItem = {
   canceledAt: string | null;
   example: boolean;
   createdAt: string;
+  priceHikeNote: string | null;
+  bonusAmount: number | null;
+  minSpend: number | null;
+  spentSoFar: number | null;
 };
 
 export type AppState = {
@@ -40,3 +45,9 @@ export type AppState = {
   shareServiceNames: boolean;
   perkEmailJoined: boolean;
 };
+
+export const ITEM_KINDS: PromoKind[] = ["trial", "subscription", "intro", "apr", "annual_fee", "signup_bonus"];
+
+export function reminderKindOf(kind: PromoKind): ReminderKind {
+  return kind === "signup_bonus" ? "bonus" : "charge";
+}

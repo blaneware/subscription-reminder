@@ -1,4 +1,4 @@
-import type { AlarmItem, AppState } from "./types";
+import { ITEM_KINDS, type AlarmItem, type AppState, type PromoKind } from "./types";
 
 const KEY = "trial-alarm-v1";
 
@@ -39,7 +39,7 @@ export function loadState(): AppState {
       ...base,
       ...parsed,
       version: 1,
-      items: Array.isArray(parsed.items) ? parsed.items.filter(isItem) : [],
+      items: Array.isArray(parsed.items) ? parsed.items.filter(isItem).map(normalizeItem) : [],
       inviteCode: parsed.inviteCode || base.inviteCode,
       visitorId: parsed.visitorId || base.visitorId,
       celebratedFriends: typeof parsed.celebratedFriends === "number" ? parsed.celebratedFriends : 0,
@@ -59,6 +59,18 @@ function isItem(value: unknown): value is AlarmItem {
   return typeof item.id === "string" && typeof item.name === "string" && typeof item.startDate === "string";
 }
 
+function normalizeItem(item: AlarmItem): AlarmItem {
+  const kind = ITEM_KINDS.includes(item.kind) ? item.kind : ("trial" as PromoKind);
+  return {
+    ...item,
+    kind,
+    priceHikeNote: typeof item.priceHikeNote === "string" ? item.priceHikeNote : null,
+    bonusAmount: typeof item.bonusAmount === "number" ? item.bonusAmount : null,
+    minSpend: typeof item.minSpend === "number" ? item.minSpend : null,
+    spentSoFar: typeof item.spentSoFar === "number" ? item.spentSoFar : null,
+  };
+}
+
 export function exportList(items: AlarmItem[]): string {
   return JSON.stringify({ app: "trial-alarm", version: 1, items }, null, 2);
 }
@@ -66,7 +78,7 @@ export function exportList(items: AlarmItem[]): string {
 export function importList(raw: string): AlarmItem[] {
   const parsed = JSON.parse(raw) as { items?: unknown };
   if (!parsed || !Array.isArray(parsed.items)) throw new Error("That file is not a Subscription Reminder list.");
-  const items = parsed.items.filter(isItem);
+  const items = parsed.items.filter(isItem).map(normalizeItem);
   if (items.length === 0) throw new Error("No saved items were found in that file.");
   return items;
 }

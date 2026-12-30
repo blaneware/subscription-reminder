@@ -32,6 +32,14 @@ function ymdCompact(date: YMD): string {
 
 export function eventText(item: AlarmItem): { summary: string; description: string } {
   const cost = costBreakdown(item, todayLocal());
+  if (item.kind === "signup_bonus") {
+    const bonus = formatMoney(cost.chargeAmount);
+    const left = Math.max(0, (item.minSpend ?? 0) - (item.spentSoFar ?? 0));
+    return {
+      summary: `${item.name}: ${bonus} bonus deadline`,
+      description: `${item.name} spend deadline. Bonus ${bonus}. ${formatMoney(left)} left to spend, based on the amounts you entered. Check the issuer for the official terms.`,
+    };
+  }
   const amount =
     item.kind === "apr"
       ? `${formatMoney(cost.chargeAmount)} estimated interest`
@@ -40,16 +48,28 @@ export function eventText(item: AlarmItem): { summary: string; description: stri
     item.kind === "apr" || item.kind === "annual_fee"
       ? "Call the number on the back of the card or use the issuer app to pay off, downgrade, or product-change before this posts."
       : `Cancel or manage: ${item.cancelUrl || "Use the official account page, or Apple, Google Play, Roku, or PayPal if they bill you."}`;
+  const verb = item.kind === "subscription" ? "renew" : "charge";
   return {
-    summary: `${item.name}: ${amount} charge`,
-    description: `${item.name} is set to charge ${amount}. ${action}`,
+    summary: `${item.name}: ${amount} ${verb}`,
+    description: `${item.name} is set to ${verb} ${amount}. ${action}`,
   };
+}
+
+function alarmLines(summary: string, days: number[]): string[] {
+  return days.flatMap((day) => [
+    "BEGIN:VALARM",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:${escapeText(`${day} day${day === 1 ? "" : "s"} left: ${summary}`)}`,
+    `TRIGGER:-P${day}D`,
+    "END:VALARM",
+  ]);
 }
 
 function vevent(item: AlarmItem, charge: YMD): string {
   const { summary, description } = eventText(item);
   const end = addDays(charge, 1);
   const uid = `${item.id}@trial-alarm`;
+  const days = item.kind === "signup_bonus" ? [30, 14, 3] : [3, 1];
   const lines = [
     "BEGIN:VEVENT",
     `UID:${uid}`,
@@ -58,16 +78,7 @@ function vevent(item: AlarmItem, charge: YMD): string {
     `DTEND;VALUE=DATE:${ymdCompact(end)}`,
     `SUMMARY:${escapeText(summary)}`,
     `DESCRIPTION:${escapeText(description)}`,
-    "BEGIN:VALARM",
-    "ACTION:DISPLAY",
-    `DESCRIPTION:${escapeText(`3 days left: ${summary}`)}`,
-    "TRIGGER:-P3D",
-    "END:VALARM",
-    "BEGIN:VALARM",
-    "ACTION:DISPLAY",
-    `DESCRIPTION:${escapeText(`Tomorrow: ${summary}`)}`,
-    "TRIGGER:-P1D",
-    "END:VALARM",
+    ...alarmLines(summary, days),
     "END:VEVENT",
   ];
   return lines.map(fold).join("\r\n");

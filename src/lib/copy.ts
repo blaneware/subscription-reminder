@@ -16,7 +16,7 @@ const LINES = {
   ],
   empty: [
     "Let's catch your first one.",
-    "Add a trial and we'll watch the date with you.",
+    "Add a subscription, trial, promo, or card bonus and we'll watch the date with you.",
     "Start with one. You've got this.",
   ],
   welcome: [

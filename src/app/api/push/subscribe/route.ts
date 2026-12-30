@@ -10,7 +10,7 @@ export function OPTIONS() {
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as {
     subscription?: { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
-    items?: { serviceName?: string; chargeDate?: string; amountLabel?: string }[];
+    items?: { serviceName?: string; chargeDate?: string; amountLabel?: string; reminderKind?: string }[];
   } | null;
   const endpoint = body?.subscription?.endpoint ?? "";
   const p256dh = body?.subscription?.keys?.p256dh ?? "";
@@ -35,11 +35,12 @@ export async function POST(request: Request) {
     const name = cleanText(item.serviceName);
     const date = item.chargeDate ?? "";
     const amount = cleanText(item.amountLabel, 40) ?? "";
+    const reminderKind = item.reminderKind === "bonus" ? "bonus" : "charge";
     if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
     await sql(
-      `insert into push_reminders (id, subscription_id, service_name, charge_date, amount_label)
-       values ($1, $2, $3, $4, $5)`,
-      [randomUUID(), subscriptionId, name, date, amount],
+      `insert into push_reminders (id, subscription_id, service_name, charge_date, amount_label, reminder_kind)
+       values ($1, $2, $3, $4, $5, $6)`,
+      [randomUUID(), subscriptionId, name, date, amount, reminderKind],
     );
   }
   return json({ ok: true });

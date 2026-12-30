@@ -41,6 +41,10 @@ function item(partial: Partial<AlarmItem>): AlarmItem {
     canceledAt: null,
     example: false,
     createdAt: "2026-01-31",
+    priceHikeNote: null,
+    bonusAmount: null,
+    minSpend: null,
+    spentSoFar: null,
     ...partial,
   };
 }
@@ -68,6 +72,68 @@ test("apr estimate shows the simple math", () => {
   assert.equal(cost.estimate, true);
   assert.equal(cost.forgetCost, 499.8);
   assert.match(cost.math, /2000|2,000/);
+});
+
+test("ongoing subscription counts monthly renewals and keeps the price note", () => {
+  const cost = costBreakdown(
+    item({
+      kind: "subscription",
+      startDate: "2026-12-01",
+      lengthValue: null,
+      lengthUnit: null,
+      endDate: "2027-01-15",
+      amount: 15.49,
+      cycle: "monthly",
+      priceHikeNote: "Notice says the price changes in March.",
+    }),
+    { y: 2026, m: 12, d: 30 },
+  );
+  assert.equal(cost.chargeCount, 12);
+  assert.equal(cost.forgetCost, 185.88);
+  assert.match(cost.math, /renews/);
+  assert.match(cost.math, /Notice says the price changes in March/);
+});
+
+test("card bonus math uses the amounts the person entered", () => {
+  const cost = costBreakdown(
+    item({
+      kind: "signup_bonus",
+      endDate: "2027-03-01",
+      lengthValue: null,
+      lengthUnit: null,
+      amount: 200,
+      bonusAmount: 200,
+      minSpend: 500,
+      spentSoFar: 120,
+    }),
+    { y: 2026, m: 12, d: 30 },
+  );
+  assert.equal(cost.forgetCost, 200);
+  assert.match(cost.math, /\$380\.00 left/);
+  assert.match(cost.math, /Mar 1, 2027/);
+  assert.doesNotMatch(cost.math, /2027-03-01/);
+  assert.match(cost.math, /you entered/);
+});
+
+test("card bonus calendar uses 30, 14, and 3 day alarms", () => {
+  const ics = buildIcs([
+    item({
+      name: "Example card bonus",
+      kind: "signup_bonus",
+      endDate: "2027-03-31",
+      lengthValue: null,
+      lengthUnit: null,
+      amount: 200,
+      bonusAmount: 200,
+      minSpend: 500,
+      spentSoFar: 0,
+    }),
+  ]);
+  assert.match(ics, /TRIGGER:-P30D/);
+  assert.match(ics, /TRIGGER:-P14D/);
+  assert.match(ics, /TRIGGER:-P3D/);
+  assert.equal(ics.includes("TRIGGER:-P1D"), false);
+  assert.match(ics, /bonus deadline/);
 });
 
 test("ics includes two alarms and Apple-friendly date fields", () => {

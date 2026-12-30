@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { HERO_INTRO, TAGLINE } from "../lib/brand";
 import { badgeProgress, earnedBadges } from "../lib/badges";
 import { encourage, milestoneLine, pickLine } from "../lib/copy";
 import { formatLongDate, formatShortDate, parseISODate, todayLocal, toISODate, diffDays } from "../lib/dates";
@@ -15,7 +16,7 @@ import { XHandle } from "./XHandle";
 import { cancelUrlFor } from "../lib/serviceMatch";
 import type { FoundSubscription } from "../lib/scanTypes";
 import { apiBase, exportList, importList, loadState, randomCode, saveState } from "../lib/storage";
-import type { AlarmItem, AppState, BillingCycle, LengthUnit, PromoKind } from "../lib/types";
+import { reminderKindOf, type AlarmItem, type AppState, type BillingCycle, type LengthUnit, type PromoKind } from "../lib/types";
 
 type Draft = {
   serviceId: string | null;
@@ -32,14 +33,18 @@ type Draft = {
   cycle: BillingCycle;
   cancelUrl: string;
   email: string;
+  priceHikeNote: string;
+  bonusAmount: string;
+  minSpend: string;
+  spentSoFar: string;
 };
 
 const emptyDraft = (): Draft => ({
   serviceId: null,
   name: "",
-  kind: "trial",
+  kind: "subscription",
   startDate: toISODate(todayLocal()),
-  mode: "length",
+  mode: "exact",
   lengthValue: "7",
   lengthUnit: "days",
   endDate: "",
@@ -49,14 +54,19 @@ const emptyDraft = (): Draft => ({
   cycle: "monthly",
   cancelUrl: "",
   email: "",
+  priceHikeNote: "",
+  bonusAmount: "",
+  minSpend: "",
+  spentSoFar: "0",
 });
 
 function exampleItems(): AlarmItem[] {
   const today = todayLocal();
   const start = toISODate(today);
   return [
-    sample("ex-stream", "spotify", "Spotify", "trial", start, 14, "days", 12.99, "monthly"),
-    sample("ex-gym", "planet", "Planet Fitness", "intro", start, 1, "months", 24.99, "monthly"),
+    sample("ex-sub", "netflix", "Example streaming plan", "subscription", start, 1, "months", 15.49, "monthly"),
+    sample("ex-stream", "spotify", "Example music trial", "trial", start, 14, "days", 12.99, "monthly"),
+    sample("ex-gym", "planet", "Example gym intro", "intro", start, 1, "months", 24.99, "monthly"),
     {
       ...sample("ex-apr", null, "Example rewards card", "apr", start, 12, "months", 0, "monthly"),
       balance: 2400,
@@ -65,6 +75,13 @@ function exampleItems(): AlarmItem[] {
     },
     {
       ...sample("ex-fee", null, "Example travel card", "annual_fee", start, 12, "months", 95, "yearly"),
+      cancelUrl: "",
+    },
+    {
+      ...sample("ex-bonus", null, "Example card bonus", "signup_bonus", start, 90, "days", 200, "monthly"),
+      bonusAmount: 200,
+      minSpend: 500,
+      spentSoFar: 120,
       cancelUrl: "",
     },
   ];
@@ -101,6 +118,10 @@ function sample(
     canceledAt: null,
     example: true,
     createdAt: startDate,
+    priceHikeNote: kind === "subscription" ? "Example note: the plan price may change. Use the price on your own bill." : null,
+    bonusAmount: null,
+    minSpend: null,
+    spentSoFar: null,
   };
 }
 
@@ -140,7 +161,7 @@ export default function TrialApp() {
           serviceId: match.id,
           name: match.name,
           cancelUrl: match.cancelUrl,
-          kind: match.kindHint === "gym" ? "intro" : "trial",
+          kind: match.kindHint === "gym" ? "intro" : "subscription",
         }));
       }
     }
@@ -294,7 +315,7 @@ export default function TrialApp() {
         id: randomCode(10),
         serviceId: find.serviceId,
         name: find.name,
-        kind: find.trialEnd ? "trial" : "intro",
+        kind: find.trialEnd ? "trial" : "subscription",
         startDate: today,
         lengthValue: null,
         lengthUnit: null,
@@ -309,6 +330,10 @@ export default function TrialApp() {
         canceledAt: null,
         example: false,
         createdAt: today,
+        priceHikeNote: null,
+        bonusAmount: null,
+        minSpend: null,
+        spentSoFar: null,
       };
       return [item];
     });
@@ -327,13 +352,13 @@ export default function TrialApp() {
     const item: AlarmItem = {
       id: randomCode(10),
       serviceId: draft.serviceId,
-      name: draft.name.trim() || "Custom promo",
+      name: draft.name.trim() || (draft.kind === "signup_bonus" ? "Card bonus" : "Custom item"),
       kind: draft.kind,
       startDate: draft.startDate,
       lengthValue: draft.mode === "length" ? Number(draft.lengthValue) : null,
       lengthUnit: draft.mode === "length" ? draft.lengthUnit : null,
       endDate: draft.mode === "exact" ? draft.endDate : null,
-      amount: draft.kind === "apr" ? 0 : amount,
+      amount: draft.kind === "apr" ? 0 : draft.kind === "signup_bonus" ? Number(draft.bonusAmount || 0) : amount,
       apr: draft.kind === "apr" ? Number(draft.apr) : null,
       balance: draft.kind === "apr" ? Number(draft.balance) : null,
       cycle: draft.cycle,
@@ -343,9 +368,17 @@ export default function TrialApp() {
       canceledAt: null,
       example: false,
       createdAt: toISODate(todayLocal()),
+      priceHikeNote: draft.kind === "subscription" ? draft.priceHikeNote.trim() || null : null,
+      bonusAmount: draft.kind === "signup_bonus" ? Number(draft.bonusAmount || 0) : null,
+      minSpend: draft.kind === "signup_bonus" ? Number(draft.minSpend || 0) : null,
+      spentSoFar: draft.kind === "signup_bonus" ? Number(draft.spentSoFar || 0) : null,
     };
+    if (draft.kind === "signup_bonus" && (!(item.bonusAmount && item.bonusAmount > 0) || !(item.minSpend && item.minSpend > 0))) {
+      showToast("Enter the bonus amount and the minimum spend from your card offer.");
+      return;
+    }
     if (!chargeDateOf(item)) {
-      showToast("Add a start date and a length, or an exact end date.");
+      showToast(draft.kind === "signup_bonus" ? "Add the spend deadline from your card offer." : "Add a start date and a length, or an exact end date.");
       return;
     }
     saveItems([item, ...state.items.filter((entry) => !entry.example)]);
@@ -365,6 +398,7 @@ export default function TrialApp() {
           email,
           serviceName: item.name,
           chargeDate: toISODate(charge),
+          reminderKind: reminderKindOf(item.kind),
         }),
       });
       const data = (await res.json()) as { message?: string; error?: string };
@@ -511,7 +545,8 @@ export default function TrialApp() {
       <p className="kicker">The Subscription Guy</p>
       <XHandle />
       <h1>Subscription Reminder</h1>
-      <p className="lede">I watch the renewals. You keep the cash. No account. Your list stays on this phone.</p>
+      <p className="lede">{TAGLINE}</p>
+      <p className="lede">{HERO_INTRO} No account. Your list stays on this phone.</p>
       {homeScreenNeeded ? <p className="card">Add to Home Screen to get alerts.</p> : null}
 
       <FindSubscriptions onTrack={(finds) => trackFinds(finds)} />
@@ -552,7 +587,7 @@ export default function TrialApp() {
                   serviceId: service.id,
                   name: service.name,
                   cancelUrl: service.cancelUrl,
-                  kind: service.kindHint === "gym" ? "intro" : draft.kind,
+                  kind: service.kindHint === "gym" ? "intro" : "subscription",
                 })
               }
             >
@@ -565,58 +600,104 @@ export default function TrialApp() {
         <input id="custom" value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value, serviceId: null })} placeholder="Service or card name" />
 
         <h2 style={{ marginTop: 16 }}>2. Add the dates</h2>
-        <label htmlFor="kind">Promo type</label>
-        <select id="kind" value={draft.kind} onChange={(event) => setDraft({ ...draft, kind: event.target.value as PromoKind })}>
+        <label htmlFor="kind">What are you tracking?</label>
+        <select
+          id="kind"
+          value={draft.kind}
+          onChange={(event) => {
+            const kind = event.target.value as PromoKind;
+            const exact = kind === "subscription" || kind === "apr" || kind === "annual_fee" || kind === "signup_bonus";
+            setDraft({ ...draft, kind, mode: exact ? "exact" : draft.mode });
+          }}
+        >
+          <option value="subscription">Ongoing subscription</option>
           <option value="trial">Free trial</option>
-          <option value="intro">$0 or intro price</option>
+          <option value="intro">Intro price</option>
           <option value="apr">0% APR promo</option>
           <option value="annual_fee">$0 first-year annual fee</option>
+          <option value="signup_bonus">Credit card sign-up bonus</option>
         </select>
-        <label htmlFor="start">Start date</label>
-        <input id="start" type="date" value={draft.startDate} onChange={(event) => setDraft({ ...draft, startDate: event.target.value })} />
-        <div className="row">
-          <button className={`btn ${draft.mode === "length" ? "primary" : ""}`} type="button" onClick={() => setDraft({ ...draft, mode: "length" })}>Length</button>
-          <button className={`btn ${draft.mode === "exact" ? "primary" : ""}`} type="button" onClick={() => setDraft({ ...draft, mode: "exact" })}>Exact end date</button>
-        </div>
-        {draft.mode === "length" ? (
-          <div className="row">
-            <input aria-label="Promo length" inputMode="numeric" value={draft.lengthValue} onChange={(event) => setDraft({ ...draft, lengthValue: event.target.value })} />
-            <select aria-label="Days or months" value={draft.lengthUnit} onChange={(event) => setDraft({ ...draft, lengthUnit: event.target.value as LengthUnit })}>
-              <option value="days">Days</option>
-              <option value="months">Months</option>
-            </select>
-          </div>
-        ) : (
-          <input aria-label="Exact end date" type="date" value={draft.endDate} onChange={(event) => setDraft({ ...draft, endDate: event.target.value })} />
-        )}
-        {draft.kind === "apr" ? (
+        {draft.kind === "signup_bonus" ? (
           <>
-            <label htmlFor="balance">Balance on the promo</label>
-            <input id="balance" inputMode="decimal" value={draft.balance} onChange={(event) => setDraft({ ...draft, balance: event.target.value })} />
-            <label htmlFor="apr">Regular APR after the promo</label>
-            <input id="apr" inputMode="decimal" value={draft.apr} onChange={(event) => setDraft({ ...draft, apr: event.target.value })} />
+            <label htmlFor="bonus">Bonus amount</label>
+            <input id="bonus" inputMode="decimal" value={draft.bonusAmount} onChange={(event) => setDraft({ ...draft, bonusAmount: event.target.value })} />
+            <label htmlFor="min-spend">Minimum spend</label>
+            <input id="min-spend" inputMode="decimal" value={draft.minSpend} onChange={(event) => setDraft({ ...draft, minSpend: event.target.value })} />
+            <label htmlFor="deadline">Spend deadline</label>
+            <input id="deadline" type="date" value={draft.endDate} onChange={(event) => setDraft({ ...draft, mode: "exact", endDate: event.target.value })} />
+            <label htmlFor="spent">Amount spent so far</label>
+            <input id="spent" inputMode="decimal" value={draft.spentSoFar} onChange={(event) => setDraft({ ...draft, spentSoFar: event.target.value })} />
+            <p className="small muted">Enter the bonus, minimum spend, and deadline from your card offer. This app does not look up card terms.</p>
           </>
         ) : (
           <>
-            <label htmlFor="amount">{draft.kind === "annual_fee" ? "Annual fee after year one" : "Price after the promo"}</label>
-            <input id="amount" inputMode="decimal" value={draft.amount} onChange={(event) => setDraft({ ...draft, amount: event.target.value })} />
+            <label htmlFor="start">{draft.kind === "subscription" ? "Next renewal date" : draft.kind === "annual_fee" ? "Fee date" : draft.kind === "apr" ? "Promo end date" : "Start date"}</label>
+            {draft.kind === "subscription" || draft.kind === "annual_fee" || draft.kind === "apr" ? (
+              <input id="start" type="date" value={draft.endDate} onChange={(event) => setDraft({ ...draft, mode: "exact", endDate: event.target.value, startDate: event.target.value || draft.startDate })} />
+            ) : (
+              <>
+                <input id="start" type="date" value={draft.startDate} onChange={(event) => setDraft({ ...draft, startDate: event.target.value })} />
+                <div className="row">
+                  <button className={`btn ${draft.mode === "length" ? "primary" : ""}`} type="button" onClick={() => setDraft({ ...draft, mode: "length" })}>Length</button>
+                  <button className={`btn ${draft.mode === "exact" ? "primary" : ""}`} type="button" onClick={() => setDraft({ ...draft, mode: "exact" })}>Exact end date</button>
+                </div>
+                {draft.mode === "length" ? (
+                  <div className="row">
+                    <input aria-label="Promo length" inputMode="numeric" value={draft.lengthValue} onChange={(event) => setDraft({ ...draft, lengthValue: event.target.value })} />
+                    <select aria-label="Days or months" value={draft.lengthUnit} onChange={(event) => setDraft({ ...draft, lengthUnit: event.target.value as LengthUnit })}>
+                      <option value="days">Days</option>
+                      <option value="months">Months</option>
+                    </select>
+                  </div>
+                ) : (
+                  <input aria-label="Exact end date" type="date" value={draft.endDate} onChange={(event) => setDraft({ ...draft, endDate: event.target.value })} />
+                )}
+              </>
+            )}
+            {draft.kind === "apr" ? (
+              <>
+                <label htmlFor="balance">Balance on the promo</label>
+                <input id="balance" inputMode="decimal" value={draft.balance} onChange={(event) => setDraft({ ...draft, balance: event.target.value })} />
+                <label htmlFor="apr">APR after the promo</label>
+                <input id="apr" inputMode="decimal" value={draft.apr} onChange={(event) => setDraft({ ...draft, apr: event.target.value })} />
+                <p className="small muted">Enter the end date and the rate after the promo from your card terms. This app does not look up card terms.</p>
+              </>
+            ) : (
+              <>
+                <label htmlFor="amount">{draft.kind === "annual_fee" ? "Annual fee amount" : draft.kind === "subscription" ? "Renewal price" : draft.kind === "intro" ? "Price after the intro" : "Price after the trial"}</label>
+                <input id="amount" inputMode="decimal" value={draft.amount} onChange={(event) => setDraft({ ...draft, amount: event.target.value })} />
+              </>
+            )}
+            {draft.kind === "subscription" ? (
+              <>
+                <label htmlFor="hike">Price-hike note (optional)</label>
+                <input id="hike" value={draft.priceHikeNote} onChange={(event) => setDraft({ ...draft, priceHikeNote: event.target.value })} placeholder="What the notice said, and when the new price starts" />
+              </>
+            ) : null}
+            {draft.kind === "trial" || draft.kind === "intro" || draft.kind === "subscription" ? (
+              <>
+                <label htmlFor="cycle">Billing cycle</label>
+                <select id="cycle" value={draft.cycle} onChange={(event) => setDraft({ ...draft, cycle: event.target.value as BillingCycle })}>
+                  <option value="monthly">Monthly</option>
+                  <option value="yearly">Yearly</option>
+                  {draft.kind !== "subscription" ? <option value="weekly">Weekly</option> : null}
+                </select>
+              </>
+            ) : null}
           </>
         )}
-        {draft.kind !== "apr" && draft.kind !== "annual_fee" ? (
-          <>
-            <label htmlFor="cycle">Billing cycle</label>
-            <select id="cycle" value={draft.cycle} onChange={(event) => setDraft({ ...draft, cycle: event.target.value as BillingCycle })}>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
-              <option value="yearly">Yearly</option>
-            </select>
-          </>
-        ) : null}
         <label htmlFor="email">Email me a reminder before each charge (optional)</label>
         <input id="email" type="email" value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} placeholder="you@email.com" />
         <p className="small muted">We email a confirmation first. Reminders start only after you confirm. We store only the email, item name, and charge date. We never sell data, and we never ask for a card number.</p>
         <button className="btn primary wide" type="button" onClick={addItem} style={{ marginTop: 12 }}>Save this alarm</button>
-        <button className="btn wide" type="button" style={{ marginTop: 8 }} onClick={() => saveItems(exampleItems())}>Show an example list</button>
+        <button className="btn wide" type="button" style={{ marginTop: 8 }} onClick={() => {
+          if (items.some((item) => !item.example)) {
+            showToast("Your saved list stays as it is. Delete those items before loading the example list.");
+            return;
+          }
+          saveItems(exampleItems());
+        }}>Show an example list</button>
+        <p className="small muted">Examples are labeled example. Card amounts in the example list are samples, not real card offers.</p>
       </section>
 
       <section className="card">
@@ -698,7 +779,7 @@ export default function TrialApp() {
         {homeScreenNeeded ? (
           <p>Add to Home Screen to get alerts. In Safari, tap Share, then Add to Home Screen, then open Subscription Reminder from that icon.</p>
         ) : (
-          <p>Turn on alerts to get a notification 3 days and 1 day before a charge. Calendar files stay the reliable fallback.</p>
+          <p>Turn on alerts to get a notification 3 days and 1 day before a charge, and 30, 14, and 3 days before a card-bonus deadline. Calendar files stay the reliable fallback.</p>
         )}
         <p className="small muted">Your phone or browser can still block alerts, so keep the calendar reminder too.</p>
         {state.visitCount >= 2 && !state.installDismissed && !homeScreenNeeded ? (
@@ -792,7 +873,13 @@ function Snapshot(props: {
   const cost = costBreakdown(props.item, today);
   const service = serviceById(props.item.serviceId);
   const [name, setName] = useState(props.item.name);
-  const [amount, setAmount] = useState(String(props.item.kind === "apr" ? props.item.balance ?? 0 : props.item.amount));
+  const [amount, setAmount] = useState(String(props.item.kind === "apr" ? props.item.balance ?? 0 : props.item.kind === "signup_bonus" ? props.item.bonusAmount ?? props.item.amount : props.item.amount));
+  const [apr, setApr] = useState(String(props.item.apr ?? ""));
+  const [spent, setSpent] = useState(String(props.item.spentSoFar ?? 0));
+  const [hike, setHike] = useState(props.item.priceHikeNote ?? "");
+  const bonus = props.item.kind === "signup_bonus";
+  const spentNow = Math.max(0, Number(spent) || 0);
+  const minSpend = Math.max(0, props.item.minSpend ?? 0);
   return (
     <div className="modal-back" role="dialog" aria-label={`${props.item.name} snapshot`}>
       <div className="modal">
@@ -806,9 +893,13 @@ function Snapshot(props: {
             <p className={`status ${props.item.canceledInTime ? "saved" : "soon"}`}>
               {props.item.canceledInTime ? "Saved · caught in time" : cost.daysUntil == null ? "Upcoming · date needed" : cost.daysUntil < 0 ? "Upcoming · charge date passed" : `Upcoming · ${cost.daysUntil} days left`}
             </p>
-            <p>Charge: {formatMoney(cost.chargeAmount)}{cost.chargeDate ? ` on ${formatLongDate(cost.chargeDate)}` : ""}</p>
-            {props.item.kind === "apr" || props.item.kind === "annual_fee" ? (
-              <p className="small">Call the number on the back of the card, or use the issuer app.</p>
+            <p>{bonus ? "Bonus" : "Charge"}: {formatMoney(cost.chargeAmount)}{cost.chargeDate ? ` on ${formatLongDate(cost.chargeDate)}` : ""}</p>
+            {bonus ? (
+              <p className="small">Spent {formatMoney(props.item.spentSoFar ?? 0)} of {formatMoney(props.item.minSpend ?? 0)}. {formatMoney(Math.max(0, (props.item.minSpend ?? 0) - (props.item.spentSoFar ?? 0)))} left.</p>
+            ) : null}
+            {props.item.example ? <p className="small">Example. These figures are samples, not a real offer.</p> : null}
+            {props.item.kind === "apr" || props.item.kind === "annual_fee" || bonus ? (
+              <p className="small">Call the number on the back of the card, or use the issuer app. Check the offer for the official terms.</p>
             ) : props.item.cancelUrl ? (
               <a href={props.item.cancelUrl} target="_blank" rel="noreferrer">{service?.cancelLabel ?? "Open the cancel page"}</a>
             ) : (
@@ -819,11 +910,19 @@ function Snapshot(props: {
         <p className="encourage">{props.item.canceledInTime ? "Canceled in time. Way to go." : encourage(cost.forgetCost)}</p>
         <p className="small">{cost.math}</p>
         <div className="bar"><span style={{ width: !props.item.canceledInTime && cost.forgetCost > 0 ? "100%" : "0%" }} /></div>
-        <p className="small muted">{props.item.canceledInTime ? `Saved: ${formatMoney(cost.forgetCost)}.` : `If you forget: ${formatMoney(cost.forgetCost)}. If you cancel in time: $0.00.`}</p>
+        <p className="small muted">{props.item.canceledInTime ? `Saved: ${formatMoney(cost.forgetCost)}.` : bonus ? ((props.item.minSpend ?? 0) > 0 && (props.item.spentSoFar ?? 0) >= (props.item.minSpend ?? 0) ? `Spend is met. Mark the bonus earned when it posts: ${formatMoney(cost.forgetCost)}.` : `Bonus at risk: ${formatMoney(cost.forgetCost)}.`) : `If you forget: ${formatMoney(cost.forgetCost)}. If you cancel in time: $0.00.`}</p>
+        {bonus && !props.item.canceledInTime ? (
+          <div>
+            <label htmlFor="spent-now">Amount spent so far</label>
+            <input id="spent-now" inputMode="decimal" value={spent} onChange={(event) => setSpent(event.target.value)} />
+            <button className="btn wide" type="button" style={{ marginTop: 8 }} onClick={() => props.onSave({ ...props.item, spentSoFar: spentNow })}>Update spend</button>
+            <p className="small muted">{minSpend > 0 && spentNow >= minSpend ? "Spend is met, based on the amount you entered." : `${formatMoney(Math.max(0, minSpend - spentNow))} left to reach the minimum spend you entered.`}</p>
+          </div>
+        ) : null}
         <p>Calendar reminder: {props.item.calendarAdded ? "added" : "not added yet"}</p>
         {service ? <p className="small muted">{service.note} Last checked {LAST_CHECKED}.</p> : null}
-        {props.item.kind === "apr" || props.item.kind === "annual_fee" ? (
-          <p>Call the number on the back of the card, or use the issuer app, to pay off, downgrade, or product-change before the fee or interest posts.</p>
+        {props.item.kind === "apr" || props.item.kind === "annual_fee" || bonus ? (
+          <p>Call the number on the back of the card, or use the issuer app, before the promo ends, the fee posts, or the spend deadline.</p>
         ) : props.item.cancelUrl ? (
           <a className="btn primary wide" href={props.item.cancelUrl} target="_blank" rel="noreferrer">Kill it</a>
         ) : (
@@ -831,7 +930,7 @@ function Snapshot(props: {
         )}
         <div className="row" style={{ marginTop: 10 }}>
           <button className="btn" type="button" onClick={props.onCalendar}>Add to calendar</button>
-          {!props.item.canceledInTime ? <button className="btn good" type="button" onClick={props.onCancel}>Canceled in time</button> : null}
+          {!props.item.canceledInTime ? <button className="btn good" type="button" onClick={props.onCancel}>{bonus ? "Bonus earned" : "Canceled in time"}</button> : null}
           <button className="btn" type="button" onClick={props.onEdit}>Edit</button>
           <button className="btn" type="button" onClick={props.onDelete}>Delete</button>
         </div>
@@ -839,13 +938,35 @@ function Snapshot(props: {
           <div>
             <label htmlFor="edit-name">Name</label>
             <input id="edit-name" value={name} onChange={(event) => setName(event.target.value)} />
-            <label htmlFor="edit-amount">{props.item.kind === "apr" ? "Balance" : "Amount"}</label>
+            <label htmlFor="edit-amount">{props.item.kind === "apr" ? "Balance" : bonus ? "Bonus amount" : "Amount"}</label>
             <input id="edit-amount" value={amount} onChange={(event) => setAmount(event.target.value)} />
+            {props.item.kind === "apr" ? (
+              <>
+                <label htmlFor="edit-apr">APR after the promo</label>
+                <input id="edit-apr" value={apr} onChange={(event) => setApr(event.target.value)} />
+              </>
+            ) : null}
+            {props.item.kind === "subscription" ? (
+              <>
+                <label htmlFor="edit-hike">Price-hike note</label>
+                <input id="edit-hike" value={hike} onChange={(event) => setHike(event.target.value)} />
+              </>
+            ) : null}
+            {bonus ? (
+              <>
+                <label htmlFor="edit-spent">Amount spent so far</label>
+                <input id="edit-spent" value={spent} onChange={(event) => setSpent(event.target.value)} />
+              </>
+            ) : null}
             <button className="btn primary wide" type="button" onClick={() => props.onSave({
               ...props.item,
               name,
               amount: props.item.kind === "apr" ? props.item.amount : Number(amount),
               balance: props.item.kind === "apr" ? Number(amount) : props.item.balance,
+              apr: props.item.kind === "apr" ? Number(apr) : props.item.apr,
+              bonusAmount: bonus ? Number(amount) : props.item.bonusAmount,
+              spentSoFar: bonus ? spentNow : props.item.spentSoFar,
+              priceHikeNote: props.item.kind === "subscription" ? hike.trim() || null : props.item.priceHikeNote,
             })}>Save changes</button>
           </div>
         ) : null}
@@ -1086,6 +1207,7 @@ async function postPushSubscription(sub: PushSubscription, items: AlarmItem[]) {
         serviceName: item.name,
         chargeDate: chargeDateOf(item) ? toISODate(chargeDateOf(item)!) : "",
         amountLabel: formatMoney(costBreakdown(item, todayLocal()).chargeAmount),
+        reminderKind: reminderKindOf(item.kind),
       })),
     }),
   });

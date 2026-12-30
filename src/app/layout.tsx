@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import { APP_SHORT_NAME, APP_TITLE, TAGLINE } from "../lib/brand";
 import { CANONICAL_ORIGIN, withBase } from "../lib/paths";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(`${CANONICAL_ORIGIN}/`),
-  title: "Subscription Reminder by The Subscription Guy",
-  description: "I watch the renewals. You keep the cash.",
+  title: APP_TITLE,
+  description: TAGLINE,
   manifest: withBase("/manifest.webmanifest"),
-  appleWebApp: { capable: true, title: "Sub Reminder", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: APP_SHORT_NAME, statusBarStyle: "default" },
   icons: { icon: withBase("/icon.svg"), apple: withBase("/icon-192.png") },
 };
 
@@ -21,8 +22,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
-        <meta property="og:title" content="Subscription Reminder by The Subscription Guy" />
-        <meta property="og:description" content="I watch the renewals. You keep the cash." />
+        <meta property="og:title" content={APP_TITLE} />
+        <meta property="og:description" content={TAGLINE} />
         <meta property="og:url" content={`${CANONICAL_ORIGIN}/`} />
         <meta property="og:image" content={`${CANONICAL_ORIGIN}/og.jpg`} />
         <meta property="og:image:type" content="image/jpeg" />

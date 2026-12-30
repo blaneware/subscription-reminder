@@ -1,4 +1,4 @@
-const CACHE = "trial-alarm-v5";
+const CACHE = "trial-alarm-v6";
 const SHELL = ["./", "./privacy/", "./cancel/", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {

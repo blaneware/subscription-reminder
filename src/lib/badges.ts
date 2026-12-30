@@ -7,8 +7,8 @@ export type Badge = {
 };
 
 export const BADGES: Badge[] = [
-  { id: "first", name: "First Catch", detail: "Added your first trial or promo." },
-  { id: "slayer", name: "Trial Slayer", detail: "Caught 5 trials or promos." },
+  { id: "first", name: "First Catch", detail: "Added your first item." },
+  { id: "slayer", name: "Trial Slayer", detail: "Caught 5 items." },
   { id: "club100", name: "$100 Club", detail: "Dodged $100." },
   { id: "club500", name: "$500 Club", detail: "Dodged $500." },
   { id: "club1000", name: "$1,000 Club", detail: "Dodged $1,000." },

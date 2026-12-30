@@ -15,6 +15,13 @@ test("reminder copy includes the real item and an unsubscribe link", () => {
   assert.doesNotMatch(text, /phone/i);
 });
 
+test("card bonus reminder talks about the spend deadline", () => {
+  const text = reminderText("Example card bonus", "2027-03-31", 14, "https://blaneware.github.io/trial-alarm/unsubscribe/?token=abc", "bonus");
+  assert.match(text, /spend deadline is in 14 days/);
+  assert.match(text, /does not guess those terms/);
+  assert.doesNotMatch(text, /charges in/);
+});
+
 test("iPhone Safari asks for a Home Screen install before alerts", () => {
   assert.equal(needsHomeScreenForAlerts({
     userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
